@@ -74,6 +74,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div id="lines"></div>
 </div></div>
 
+<div class="ov" id="night" hidden style="background:#000;cursor:pointer"><div>
+  <div id="nclock" style="font:700 22vw/1 Orbitron,sans-serif;color:#0d4a57;text-shadow:0 0 30px #0b3340">--:--</div>
+  <p style="font:600 16px 'Exo 2',sans-serif;color:#2c6b78;margin:18px 0 6px">НОЧНОЙ РЕЖИМ · ДЖАРВИС НА ДЕЖУРСТВЕ</p>
+  <p id="nnext" style="color:#3d7f8c;margin:0 0 18px"></p>
+  <p style="color:#25505a;font-size:14px;margin:0">Оставьте телефон на зарядке с открытым Жарвисом. Не блокируйте экран.<br>Нажмите в любом месте, чтобы выйти.</p>
+</div></div>
+<div class="ov" id="alarm" hidden style="background:radial-gradient(circle,#3a0710 0,#0a0204 70%)"><div>
+  <div style="font:700 28px Orbitron,sans-serif;color:#ff3b4a;text-shadow:0 0 20px #ff3b4a;letter-spacing:.12em">НАПОМИНАНИЕ</div>
+  <p id="atext" style="font:700 30px/1.3 'Exo 2',sans-serif;color:#fff;margin:24px 0 34px"></p>
+  <button id="aok" type="button" style="font:700 22px 'Exo 2',sans-serif;padding:20px 48px;border-radius:18px;border:2px solid #ff3b4a;background:#ff3b4a22;color:#fff">✓ ПОНЯЛ</button>
+</div></div>
 <div class="ov" id="set" hidden><div class="box">
   <h2 style="font-size:26px;text-align:center">НАСТРОЙКИ</h2>
   <label for="key">GEMINI API КЛЮЧ</label>
@@ -93,7 +104,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <h1>J.A.R.V.I.S.</h1>
   <span class="pill" id="sys">ОФЛАЙН</span>
   <span id="clock">--:--</span>
-  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v6</button>
+  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v7</button>
+  <button class="ib" id="moon" type="button" aria-label="Ночной режим">🌙</button>
   <button class="ib" id="lngb" type="button" aria-label="Язык">RU</button>
   <button class="ib" id="gear" type="button" aria-label="Настройки">⚙</button>
 </header>
@@ -126,7 +138,7 @@ const $=i=>document.getElementById(i);
 const LS={g(k,d){try{const v=localStorage.getItem('jv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('jv-'+k,JSON.stringify(v))}catch(e){}}};
 const S={st:'idle',hist:LS.g('hist',[]),tasks:LS.g('tasks',[]),rems:LS.g('rems',[]),key:LS.g('key',''),lng:LS.g('lng','ru-RU'),voice:LS.g('voice',''),listening:false};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const VER='6';
+const VER='7';
 const LOG=[];function log(...a){const l=new Date().toTimeString().slice(0,8)+' '+a.join(' ');LOG.push(l);if(LOG.length>60)LOG.shift();const el=$('log');if(el&&!el.hidden)el.textContent=LOG.join('\n')}
 addEventListener('error',e=>log('ERR',e.message));addEventListener('unhandledrejection',e=>log('ERR',e.reason&&e.reason.message||e.reason));
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==VER&&!sessionStorage.getItem('jv-up'+v)){sessionStorage.setItem('jv-up'+v,'1');location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
@@ -175,7 +187,7 @@ function render(){
   if(!S.rems.length)$('rems').innerHTML='<li class="empty">Скажите: «напомни через 10 минут…»</li>';
 }
 render();
-setInterval(()=>{const now=Date.now();S.rems.filter(r=>!r.fired&&r.at<=now).forEach(r=>{r.fired=true;save();setSt('alert');FX.alert();const m='Босс, напоминание: '+r.text;$('said').textContent=m;setTimeout(()=>{if(!(typeof LV!=='undefined'&&LV.on&&liveSay('(Система: сработало напоминание «'+r.text+'». Скажи об этом пользователю вслух, коротко.)')))speakAll(m)},1300)})},10000);
+setInterval(()=>{const now=Date.now();S.rems.filter(r=>!r.fired&&r.at<=now).forEach(r=>{r.fired=true;save();fireReminder(r)})},5000);
 
 /* ===== Voice out (iPhone/Chrome speechSynthesis) ===== */
 const synth=window.speechSynthesis;
@@ -350,7 +362,7 @@ function lvTool(name,a){a=a||{};
   if(name==='add_task'){const t={id:rid(),text:String(a.text||'').slice(0,200),done:false};S.tasks.push(t);save();return{ok:true,id:t.id}}
   if(name==='complete_task'){const x=S.tasks.find(x=>x.id===a.id);if(x){x.done=true;save()}return{ok:!!x}}
   if(name==='delete_task'){const n=S.tasks.length;S.tasks=S.tasks.filter(x=>x.id!==a.id);save();return{ok:S.tasks.length<n}}
-  if(name==='add_reminder'){const d=String(a.when||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(!d)return{ok:false,error:'bad time format'};const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();const r={id:rid(),text:String(a.text||'напоминание').slice(0,200),at:ms,fired:false};S.rems.push(r);save();return{ok:true,id:r.id,when:fmt(ms),note:'Напоминание сработает, только если Жарвис открыт на экране'}}
+  if(name==='add_reminder'){const d=String(a.when||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(!d)return{ok:false,error:'bad time format'};const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();const r={id:rid(),text:String(a.text||'напоминание').slice(0,200),at:ms,fired:false};S.rems.push(r);save();return{ok:true,id:r.id,when:fmt(ms),note:'Напоминание сработает голосом, если Жарвис открыт. Предложи пользователю на ночь включить ночной режим (кнопка 🌙) и оставить телефон на зарядке'}}
   if(name==='delete_reminder'){S.rems=S.rems.filter(x=>x.id!==a.id);save();return{ok:true}}
   if(name==='list_all')return{tasks:S.tasks,reminders:S.rems.filter(r=>!r.fired).map(r=>({id:r.id,text:r.text,when:fmt(r.at)}))};
   if(name==='end_conversation'){setTimeout(()=>liveStop('Разговор завершён. Нажмите 🎙, чтобы позвать Жарвиса.'),2500);return{ok:true}}
@@ -392,7 +404,7 @@ function playPCM(b64s){
 }
 function flushOut(){LV.srcs.forEach(s=>{try{s.stop()}catch(e){}});LV.srcs.clear();LV.next=0}
 function lvMsg(m){
-  if(m.setupComplete){log('setup OK');LV.ready=true;LV.tries=0;LV.lastAct=Date.now();setSt('listen');$('sys').textContent='НА СВЯЗИ';$('hint').textContent='Говорите свободно. Скажите «стоп», чтобы закончить.';if(LV.greet){LV.greet=false;LV.ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:'(Система: пользователь только что активировал тебя. Коротко поприветствуй его по-русски одной фразой в стиле Джарвиса и скажи, что слушаешь.)'}]}],turnComplete:true}}))}return}
+  if(m.setupComplete){log('setup OK');LV.ready=true;LV.tries=0;LV.lastAct=Date.now();setSt('listen');$('sys').textContent='НА СВЯЗИ';$('hint').textContent='Говорите свободно. Скажите «стоп», чтобы закончить.';if(LV.greet){const g=typeof LV.greet==='string'?LV.greet:'(Система: пользователь только что активировал тебя. Коротко поприветствуй его по-русски одной фразой в стиле Джарвиса и скажи, что слушаешь.)';LV.greet=false;LV.ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:g}]}],turnComplete:true}}))}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.newHandle){LV.handle=m.sessionResumptionUpdate.newHandle;LS.s('lh',LV.handle)}
   if(m.goAway){lvReconnect();return}
   if(m.toolCall){const res=(m.toolCall.functionCalls||[]).map(fc=>({id:fc.id,name:fc.name,response:{result:lvTool(fc.name,fc.args)}}));LV.ws.send(JSON.stringify({toolResponse:{functionResponses:res}}));return}
@@ -429,9 +441,9 @@ async function lvReconnect(why){
   try{await lvConnect([LV.model||LS.g('lmodel',FALLBACK_MODELS[0])],0)}catch(e){LV.reconnecting=false;liveStop('Связь прервалась: '+e.message);return}
   LV.reconnecting=false;
 }
-async function liveStart(){log('liveStart key=',S.key?'есть':'нет','AW=',!!A().audioWorklet,'ctx',A().state,A().sampleRate);
+async function liveStart(first){log('liveStart key=',S.key?'есть':'нет','AW=',!!A().audioWorklet,'ctx',A().state,A().sampleRate);
   if(!S.key){openSet('Сначала вставьте бесплатный ключ Gemini.');return false}
-  LV.on=true;LV.tries=0;LV.greet=true;LV.handle=null;LV.said='';LV.heard='';LV.newTurn=true;$('mic').classList.add('conv','live');setSt('think');$('sys').textContent='ПОДКЛЮЧЕНИЕ';$('hint').textContent='Подключаю голос…';
+  LV.on=true;LV.tries=0;LV.greet=first||true;LV.handle=null;LV.said='';LV.heard='';LV.newTurn=true;$('mic').classList.add('conv','live');setSt('think');$('sys').textContent='ПОДКЛЮЧЕНИЕ';$('hint').textContent='Подключаю голос…';
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
   stopSpeech();A().resume();FX.on();
   try{await micOn()}catch(e){log('mic FAIL',e.name,e.message);LV.on=false;$('mic').classList.remove('conv','live');setSt('idle');$('sys').textContent='ОНЛАЙН';$('hint').textContent='Нет доступа к микрофону ('+e.name+'): Настройки iPhone → Safari → Микрофон → Разрешить.';return 'fallback'}
@@ -448,6 +460,40 @@ function liveStop(msg){
   $('mic').classList.remove('conv','live');setSt('idle');$('sys').textContent='ОНЛАЙН';FX.off();if(msg)$('hint').textContent=msg;
 }
 function liveSay(text){if(LV.ready){flushOut();LV.ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text}]}],turnComplete:true}}));LV.lastAct=Date.now();return true}return false}
+
+
+/* ===== Night / car mode + voice alarm ===== */
+let wl=null,nightOn=false,alarmT=0,alarmN=0,alarmR=null;
+async function grabWake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');log('wakeLock OK');wl.addEventListener('release',()=>log('wakeLock released'))}}catch(e){log('wakeLock FAIL',e.message)}}
+document.addEventListener('visibilitychange',()=>{if(nightOn&&document.visibilityState==='visible')grabWake()});
+let keepT=0;
+function nightStart(){unlock();if(LV.on)liveStop('');nightOn=true;$('night').hidden=false;grabWake();
+  if(!$('nv')){/* hidden looping silent video keeps iOS screen awake when Wake Lock is unavailable */}
+  clearInterval(keepT);keepT=setInterval(()=>{try{A().resume()}catch(e){}if(silEl)silEl.play().catch(()=>{});nightClock()},20000);nightClock();
+  const next=S.rems.filter(r=>!r.fired).sort((a,b)=>a.at-b.at)[0];
+  $('nnext').textContent=next?'Ближайшее: '+fmt(next.at)+' — '+next.text:'Напоминаний нет. Скажите Жарвису: «напомни завтра в 7:00…»';
+  FX.off()}
+function nightStop(){nightOn=false;$('night').hidden=true;clearInterval(keepT);try{wl&&wl.release()}catch(e){}wl=null}
+function nightClock(){$('nclock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+setInterval(()=>{if(nightOn)nightClock()},15000);
+function fireReminder(r){
+  alarmR=r;alarmN=0;$('night').hidden=true;$('alarm').hidden=false;$('atext').textContent=r.text;setSt('alert');
+  const ring=async()=>{
+    if(!alarmR)return;alarmN++;try{A().resume()}catch(e){}
+    for(let i=0;i<3;i++){FX.alert();await sleep(900)}
+    if(!alarmR)return;
+    const m=(alarmN>1?'Босс, повторяю. ':'Привет, босс. ')+'Напоминаю: '+r.text+'.';
+    $('said').textContent=m;
+    let ok=false;const sys='(Система: сейчас сработало напоминание «'+r.text+'». Пользователь, возможно, спит или за рулём. Громко и чётко скажи: «'+m+'» Потом коротко спроси, нужно ли что-то ещё.)';
+    try{if(LV.on)ok=liveSay(sys);else if(S.key&&alarmN===1)ok=(await liveStart(sys))===true}catch(e){}
+    if(!ok)speakAll(m);
+    if(alarmN<10)alarmT=setTimeout(ring,alarmN===1?45000:30000);
+  };
+  ring();
+}
+function alarmAck(){alarmR=null;clearTimeout(alarmT);$('alarm').hidden=true;setSt(LV.on?'listen':'idle');if(nightOn)$('night').hidden=false;render()}
+$('aok').onclick=()=>{unlock();alarmAck()};
+$('moon').onclick=nightStart;$('night').onclick=nightStop;
 
 /* ===== Language & settings ===== */
 const lngLabel=()=>{$('lngb').textContent=S.lng==='kk-KZ'?'KZ':'RU'};lngLabel();
