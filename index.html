@@ -2,6 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Жарвис</title>
 <meta name="robots" content="noindex,nofollow">
@@ -90,6 +93,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <h1>J.A.R.V.I.S.</h1>
   <span class="pill" id="sys">ОФЛАЙН</span>
   <span id="clock">--:--</span>
+  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v6</button>
   <button class="ib" id="lngb" type="button" aria-label="Язык">RU</button>
   <button class="ib" id="gear" type="button" aria-label="Настройки">⚙</button>
 </header>
@@ -108,6 +112,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="panel"><h2>НАПОМИНАНИЯ</h2><ul id="rems"></ul><p class="hint">Срабатывают, пока Жарвис открыт.</p></div>
   </aside>
 </main>
+<pre id="log" hidden style="position:relative;z-index:3;margin:0 16px 130px;padding:10px;border:1px solid var(--line);border-radius:10px;font:12px/1.4 monospace;color:#9fe;white-space:pre-wrap;max-height:40vh;overflow:auto"></pre>
 
 <form id="f">
   <button type="button" id="mic" aria-label="Микрофон">🎙</button>
@@ -121,6 +126,10 @@ const $=i=>document.getElementById(i);
 const LS={g(k,d){try{const v=localStorage.getItem('jv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('jv-'+k,JSON.stringify(v))}catch(e){}}};
 const S={st:'idle',hist:LS.g('hist',[]),tasks:LS.g('tasks',[]),rems:LS.g('rems',[]),key:LS.g('key',''),lng:LS.g('lng','ru-RU'),voice:LS.g('voice',''),listening:false};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const VER='6';
+const LOG=[];function log(...a){const l=new Date().toTimeString().slice(0,8)+' '+a.join(' ');LOG.push(l);if(LOG.length>60)LOG.shift();const el=$('log');if(el&&!el.hidden)el.textContent=LOG.join('\n')}
+addEventListener('error',e=>log('ERR',e.message));addEventListener('unhandledrejection',e=>log('ERR',e.reason&&e.reason.message||e.reason));
+fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==VER&&!sessionStorage.getItem('jv-up'+v)){sessionStorage.setItem('jv-up'+v,'1');location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
 
 /* ===== Sound FX ===== */
 let ac;const A=()=>(ac=ac||new (window.AudioContext||window.webkitAudioContext)());
@@ -313,7 +322,7 @@ S.lvoice=LS.g('lvoice','Charon');
 const FALLBACK_MODELS=['gemini-2.5-flash-native-audio-preview-12-2025','gemini-2.5-flash-native-audio-preview-09-2025','gemini-live-2.5-flash-preview','gemini-2.0-flash-live-001'];
 async function liveModels(){
   try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=300',{headers:{'x-goog-api-key':S.key}});
-    if(r.ok){const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent')).map(m=>m.name.replace(/^models\//,''));
+    log('models HTTP',r.status);if(r.ok){const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent')).map(m=>m.name.replace(/^models\//,''));
       const score=n=>(/native-audio/.test(n)?100:0)+(/flash/.test(n)?10:0)-(/thinking|dialog|tts/.test(n)?5:0)+(parseInt((n.match(/(\d{2})-(\d{4})$/)||[0,0,0]).slice(1).reverse().join(''))||0)/1e6+(/^gemini-3/.test(n)?50:0);
       const best=ms.sort((a,b)=>score(b)-score(a));if(best.length)return [...new Set([...best.slice(0,3),...FALLBACK_MODELS])]}
     else if(r.status===400||r.status===403){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||'API key')}
@@ -348,19 +357,19 @@ function lvTool(name,a){a=a||{};
   return{ok:false}
 }
 const b64=buf=>{let s='',u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
-let micBuf=[],micLen=0;
+let micBuf=[],micLen=0,micN=0;
 function onMic(f32,rate){
   if(!LV.ready)return;
   const ratio=rate/16000,n=Math.floor(f32.length/ratio),o=new Int16Array(n);
   for(let i=0;i<n;i++){const v=f32[Math.floor(i*ratio)];o[i]=v<0?Math.max(-1,v)*0x8000:Math.min(1,v)*0x7fff}
   micBuf.push(o);micLen+=n;
   if(micLen>=1600){const all=new Int16Array(micLen);let p=0;for(const c of micBuf){all.set(c,p);p+=c.length}micBuf=[];micLen=0;
-    try{LV.ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(all.buffer),mimeType:'audio/pcm;rate=16000'}}}))}catch(e){}}
+    if(++micN%50===1)log('mic→ chunks',micN);try{LV.ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(all.buffer),mimeType:'audio/pcm;rate=16000'}}}))}catch(e){}}
 }
 async function micOn(){
   const a=A();
-  LV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
-  LV.src=a.createMediaStreamSource(LV.stream);
+  log('getUserMedia…');LV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  log('mic OK');LV.src=a.createMediaStreamSource(LV.stream);
   if(a.audioWorklet){
     const code=`class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('jv-mic',P)`;
     const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
@@ -377,13 +386,13 @@ function outChain(){const a=A();if(!LV.out){const comp=a.createDynamicsCompresso
 function playPCM(b64s){
   const a=A(),bin=atob(b64s),n=bin.length>>1,buf=a.createBuffer(1,n,24000),d=buf.getChannelData(0);
   for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;d[i]=v/32768}
-  const s=a.createBufferSource();s.buffer=buf;s.connect(outChain());
+  if(!LV.played){LV.played=1;log('audio in, ctx',a.state)}const s=a.createBufferSource();s.buffer=buf;s.connect(outChain());
   const t=Math.max(LV.next,a.currentTime+0.06);s.start(t);LV.next=t+buf.duration;LV.srcs.add(s);setSt('speak');
   s.onended=()=>{LV.srcs.delete(s);if(!LV.srcs.size&&LV.on){setSt('listen');LV.lastAct=Date.now()}};
 }
 function flushOut(){LV.srcs.forEach(s=>{try{s.stop()}catch(e){}});LV.srcs.clear();LV.next=0}
 function lvMsg(m){
-  if(m.setupComplete){LV.ready=true;LV.tries=0;LV.lastAct=Date.now();setSt('listen');$('sys').textContent='НА СВЯЗИ';$('hint').textContent='Говорите свободно. Скажите «стоп», чтобы закончить.';if(LV.greet){LV.greet=false;LV.ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:'(Система: пользователь только что активировал тебя. Коротко поприветствуй его по-русски одной фразой в стиле Джарвиса и скажи, что слушаешь.)'}]}],turnComplete:true}}))}return}
+  if(m.setupComplete){log('setup OK');LV.ready=true;LV.tries=0;LV.lastAct=Date.now();setSt('listen');$('sys').textContent='НА СВЯЗИ';$('hint').textContent='Говорите свободно. Скажите «стоп», чтобы закончить.';if(LV.greet){LV.greet=false;LV.ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:'(Система: пользователь только что активировал тебя. Коротко поприветствуй его по-русски одной фразой в стиле Джарвиса и скажи, что слушаешь.)'}]}],turnComplete:true}}))}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.newHandle){LV.handle=m.sessionResumptionUpdate.newHandle;LS.s('lh',LV.handle)}
   if(m.goAway){lvReconnect();return}
   if(m.toolCall){const res=(m.toolCall.functionCalls||[]).map(fc=>({id:fc.id,name:fc.name,response:{result:lvTool(fc.name,fc.args)}}));LV.ws.send(JSON.stringify({toolResponse:{functionResponses:res}}));return}
@@ -400,13 +409,13 @@ function lvConnect(models,i){
     const model=models[i];if(!model){rej(new Error(LV.lastErr||'Голосовая модель недоступна'));return}
     const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key));
     ws.binaryType='arraybuffer';LV.ws=ws;LV.ready=false;let opened=false;
-    ws.onopen=()=>{const setup={model:'models/'+model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.lvoice}}}},
+    ws.onopen=()=>{log('WS open',model);const setup={model:'models/'+model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.lvoice}}}},
       systemInstruction:{parts:[{text:LSYS()}]},tools:LTOOLS,inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}},sessionResumption:LV.handle?{handle:LV.handle}:{}};
       ws.send(JSON.stringify({setup}))};
     ws.onmessage=e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
       if(m.setupComplete&&!opened){opened=true;LV.model=model;LS.s('lmodel',model);res()}lvMsg(m)};
     ws.onerror=()=>{};
-    ws.onclose=e=>{LV.ready=false;
+    ws.onclose=e=>{LV.ready=false;log('WS close',e.code,e.reason||'');
       if(!opened){LV.lastErr=e.reason||('код '+e.code);if(LV.handle&&/handle|resum/i.test(e.reason||'')){LV.handle=null;LS.s('lh',null);lvConnect(models,i).then(res,rej);return}
         if(/key|API_KEY|permission|quota|exceeded|billing/i.test(e.reason||'')){rej(new Error(e.reason));return}
         lvConnect(models,i+1).then(res,rej);return}
@@ -420,14 +429,14 @@ async function lvReconnect(why){
   try{await lvConnect([LV.model||LS.g('lmodel',FALLBACK_MODELS[0])],0)}catch(e){LV.reconnecting=false;liveStop('Связь прервалась: '+e.message);return}
   LV.reconnecting=false;
 }
-async function liveStart(){
+async function liveStart(){log('liveStart key=',S.key?'есть':'нет','AW=',!!A().audioWorklet,'ctx',A().state,A().sampleRate);
   if(!S.key){openSet('Сначала вставьте бесплатный ключ Gemini.');return false}
   LV.on=true;LV.tries=0;LV.greet=true;LV.handle=null;LV.said='';LV.heard='';LV.newTurn=true;$('mic').classList.add('conv','live');setSt('think');$('sys').textContent='ПОДКЛЮЧЕНИЕ';$('hint').textContent='Подключаю голос…';
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
   stopSpeech();A().resume();FX.on();
-  try{await micOn()}catch(e){LV.on=false;$('mic').classList.remove('conv','live');setSt('idle');$('sys').textContent='ОНЛАЙН';$('hint').textContent='Нет доступа к микрофону ('+e.name+'): Настройки iPhone → Safari → Микрофон → Разрешить.';return 'fallback'}
+  try{await micOn()}catch(e){log('mic FAIL',e.name,e.message);LV.on=false;$('mic').classList.remove('conv','live');setSt('idle');$('sys').textContent='ОНЛАЙН';$('hint').textContent='Нет доступа к микрофону ('+e.name+'): Настройки iPhone → Safari → Микрофон → Разрешить.';return 'fallback'}
   try{const ms=LS.g('lmodel','')?[LS.g('lmodel',''),...await liveModels()]:await liveModels();await lvConnect([...new Set(ms)],0)}
-  catch(e){micOff();LV.on=false;$('mic').classList.remove('conv','live');setSt('idle');$('sys').textContent='ОНЛАЙН';
+  catch(e){log('live FAIL',e.message);micOff();LV.on=false;$('mic').classList.remove('conv','live');setSt('idle');$('sys').textContent='ОНЛАЙН';
     const msg=String(e.message||e);$('hint').textContent='Живой голос недоступен ('+msg.slice(0,120)+'). Включаю обычный режим.';
     if(/key|API_KEY/i.test(msg)){$('said').textContent='Ключ Gemini не подходит, босс. Проверьте его в настройках.';return false}
     return 'fallback'}
@@ -445,6 +454,7 @@ const lngLabel=()=>{$('lngb').textContent=S.lng==='kk-KZ'?'KZ':'RU'};lngLabel();
 $('lngb').onclick=()=>{S.lng=S.lng==='kk-KZ'?'ru-RU':'kk-KZ';LS.s('lng',S.lng);lngLabel();tone(900,1300,.08,'square',.04)};
 function openSet(msg){$('lvc').replaceChildren(...LVOICES.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}));$('lvc').value=S.lvoice;$('key').value=S.key;$('lng').value=S.lng;fillVoices();$('setmsg').textContent=msg||'';$('set').hidden=false}
 $('gear').onclick=()=>openSet();
+$('ver').onclick=()=>{const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'журнал пуст';log('UA',navigator.userAgent.slice(0,90))};
 $('test').onclick=()=>{unlock();S.voice=$('vc').value;speakAll('Джарвис на связи. Все системы в норме, босс.')};
 $('save').onclick=()=>{S.lvoice=$('lvc').value;LS.s('lvoice',S.lvoice);if(LV.on)liveStop('Настройки сохранены. Нажмите 🎙.');S.key=$('key').value.trim();S.lng=$('lng').value;S.voice=$('vc').value;LS.s('key',S.key);LS.s('lng',S.lng);LS.s('voice',S.voice);lngLabel();$('set').hidden=true;tone(600,1200,.12,'square',.05)};
 
