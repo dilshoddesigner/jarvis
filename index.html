@@ -128,10 +128,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <p class="hint" style="text-align:start;margin:0">Бесплатно: откройте <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → «Create API key» → скопируйте. Ключ хранится только на этом устройстве.</p>
   <label for="lng">ЯЗЫК РАСПОЗНАВАНИЯ</label>
   <select id="lng"><option value="ru-RU">Русский</option><option value="kk-KZ">Қазақша</option></select>
-  <label for="tg">📞 ЗВОНОК В TELEGRAM (когда телефон заблокирован)</label>
-  <p style="margin:0;color:var(--dim);font-size:14px">1) Разрешите звонки: откройте <a href="https://api2.callmebot.com/txt/auth.php" target="_blank" rel="noopener" style="color:var(--c)">эту страницу</a> и войдите через Telegram (или напишите <b>/start</b> боту <a href="https://t.me/CallMeBot_txtbot" target="_blank" rel="noopener" style="color:var(--c)">@CallMeBot_txtbot</a>). 2) Впишите ниже свой Telegram-ник (Настройки Telegram → «Имя пользователя»). 3) Нажмите «Тест звонка».</p>
-  <input id="tg" autocomplete="off" placeholder="@ваш_ник">
-  <button class="ib" id="tgtest" type="button">📞 Тест звонка</button>
+  <label for="tgtok">🤖 НАПОМИНАНИЯ В TELEGRAM (голосом, даже если телефон заблокирован)</label>
+  <ol style="margin:0;padding-inline-start:20px;color:var(--dim);font-size:14px;line-height:1.5">
+    <li>Откройте <a href="https://t.me/BotFather" target="_blank" rel="noopener" style="color:var(--c)">@BotFather</a> → нажмите <b>Start</b> → отправьте <b>/newbot</b>.</li>
+    <li>Имя: <b>Jarvis</b>. Ник: любой, на конце <b>bot</b> (например <b>dilshod_jarvis_bot</b>).</li>
+    <li>BotFather пришлёт длинный <b>токен</b> (цифры:буквы) — скопируйте и вставьте сюда. Никому его не отправляйте.</li>
+    <li>Откройте своего нового бота (ссылка в том же сообщении) и нажмите <b>Start</b>.</li>
+    <li>Вернитесь сюда и нажмите «Подключить».</li>
+  </ol>
+  <input id="tgtok" type="password" autocomplete="off" placeholder="123456789:AA…">
+  <button class="ib" id="tglink" type="button">🔗 Подключить бота</button>
+  <button class="ib" id="tgtest" type="button">🔊 Тест: прислать голос</button>
   <p id="tgmsg" style="margin:0;font-size:14px;color:#ffb347"></p>
   <label for="lvc">ГОЛОС ДЖАРВИСА (живой режим)</label>
   <select id="lvc"></select>
@@ -145,7 +152,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <h1>J.A.R.V.I.S.</h1>
   <span class="pill" id="sys">ОФЛАЙН</span>
   <span id="clock">--:--</span>
-  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v9</button>
+  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v10</button>
   <button class="ib" id="moon" type="button" aria-label="Ночной режим">🌙</button>
   <button class="ib" id="lngb" type="button" aria-label="Язык">RU</button>
   <button class="ib" id="gear" type="button" aria-label="Настройки">⚙</button>
@@ -162,7 +169,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </section>
   <aside>
     <div class="panel"><h2>ЗАДАЧИ · ТАПСЫРМАЛАР</h2><ul id="tasks"></ul></div>
-    <div class="panel"><h2>НАПОМИНАНИЯ</h2><ul id="rems"></ul><p class="hint" id="remhint">📞 — Жарвис позвонит вам в Telegram в нужное время, даже если телефон заблокирован. Настройка: ⚙ → «Звонок в Telegram». <button type="button" id="helpb" hidden></button></p></div>
+    <div class="panel"><h2>НАПОМИНАНИЯ</h2><ul id="rems"></ul><p class="hint" id="remhint">🤖 — в нужное время Джарвис пришлёт в Telegram голосовое напоминание, даже если телефон заблокирован. Настройка: ⚙ → «Напоминания в Telegram». <button type="button" id="helpb" hidden></button></p></div>
   </aside>
 </main>
 <pre id="log" hidden style="position:relative;z-index:3;margin:0 16px 130px;padding:10px;border:1px solid var(--line);border-radius:10px;font:12px/1.4 monospace;color:#9fe;white-space:pre-wrap;max-height:40vh;overflow:auto"></pre>
@@ -179,7 +186,7 @@ const $=i=>document.getElementById(i);
 const LS={g(k,d){try{const v=localStorage.getItem('jv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('jv-'+k,JSON.stringify(v))}catch(e){}}};
 const S={st:'idle',hist:LS.g('hist',[]),tasks:LS.g('tasks',[]),rems:LS.g('rems',[]),key:LS.g('key',''),lng:LS.g('lng','ru-RU'),voice:LS.g('voice',''),listening:false};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const VER='9';
+const VER='10';
 const LOG=[];function log(...a){const l=new Date().toTimeString().slice(0,8)+' '+a.join(' ');LOG.push(l);if(LOG.length>60)LOG.shift();const el=$('log');if(el&&!el.hidden)el.textContent=LOG.join('\n')}
 addEventListener('error',e=>log('ERR',e.message));addEventListener('unhandledrejection',e=>log('ERR',e.reason&&e.reason.message||e.reason));
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==VER&&!sessionStorage.getItem('jv-up'+v)){sessionStorage.setItem('jv-up'+v,'1');location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
@@ -224,7 +231,7 @@ function li(text,sub,cls,onx){const l=document.createElement('li');if(cls)l.clas
 function render(){
   $('tasks').replaceChildren(...S.tasks.map(k=>li(k.text,'',k.done?'done':'',()=>{S.tasks=S.tasks.filter(x=>x.id!==k.id);save()})));
   if(!S.tasks.length)$('tasks').innerHTML='<li class="empty">Скажите: «добавь задачу…»</li>';
-  $('rems').replaceChildren(...S.rems.slice().sort((a,b)=>a.at-b.at).map(k=>{const l=li(k.text,fmt(k.at),k.fired?'done':'',()=>{S.rems=S.rems.filter(x=>x.id!==k.id);save()});let b=null;try{if(S.tg&&S.synced&&S.synced.has(k.id)){b=document.createElement('span');b.className='iosb';b.textContent='📞';b.title='Жарвис позвонит в Telegram'}}catch(e){}if(b)l.insertBefore(b,l.lastChild);return l}));
+  $('rems').replaceChildren(...S.rems.slice().sort((a,b)=>a.at-b.at).map(k=>{const l=li(k.text,fmt(k.at),k.fired?'done':'',()=>{S.rems=S.rems.filter(x=>x.id!==k.id);save()});let b=null;try{if(S.tgOn&&S.synced&&S.synced.has(k.id)){b=document.createElement('span');b.className='iosb';b.textContent='🤖';b.title='Придёт в Telegram'}}catch(e){}if(b)l.insertBefore(b,l.lastChild);return l}));
   if(!S.rems.length)$('rems').innerHTML='<li class="empty">Скажите: «напомни через 10 минут…»</li>';
 }
 render();
@@ -403,7 +410,7 @@ function lvTool(name,a){a=a||{};
   if(name==='add_task'){const t={id:rid(),text:String(a.text||'').slice(0,200),done:false};S.tasks.push(t);save();return{ok:true,id:t.id}}
   if(name==='complete_task'){const x=S.tasks.find(x=>x.id===a.id);if(x){x.done=true;save()}return{ok:!!x}}
   if(name==='delete_task'){const n=S.tasks.length;S.tasks=S.tasks.filter(x=>x.id!==a.id);save();return{ok:S.tasks.length<n}}
-  if(name==='add_reminder'){const d=String(a.when||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(!d)return{ok:false,error:'bad time format'};const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();const r={id:rid(),text:String(a.text||'напоминание').slice(0,200),at:ms,fired:false};S.rems.push(r);save();return{ok:true,id:r.id,when:fmt(ms),note:'В назначенное время Джарвис позвонит пользователю в Telegram (если в настройках указан Telegram-ник), даже если телефон заблокирован'}}
+  if(name==='add_reminder'){const d=String(a.when||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(!d)return{ok:false,error:'bad time format'};const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();const r={id:rid(),text:String(a.text||'напоминание').slice(0,200),at:ms,fired:false};S.rems.push(r);save();return{ok:true,id:r.id,when:fmt(ms),note:'В назначенное время Джарвис пришлёт пользователю в Telegram сообщение и голосовое напоминание (если бот подключён в настройках), даже если телефон заблокирован'}}
   if(name==='delete_reminder'){S.rems=S.rems.filter(x=>x.id!==a.id);save();return{ok:true}}
   if(name==='list_all')return{tasks:S.tasks,reminders:S.rems.filter(r=>!r.fired).map(r=>({id:r.id,text:r.text,when:fmt(r.at)}))};
   if(name==='end_conversation'){setTimeout(()=>liveStop('Разговор завершён. Нажмите 🎙, чтобы позвать Жарвиса.'),2500);return{ok:true}}
@@ -589,35 +596,60 @@ render();
 $('helpb').onclick=()=>{$('help').hidden=false};$('helpx').onclick=()=>{$('help').hidden=true};
 
 
-/* ===== Telegram call reminders (server: Netlify) ===== */
+/* ===== Telegram bot reminders (server: Netlify) ===== */
 const CALLAPI='https://jv-e87099ff.netlify.app/api/';
-S.tg=LS.g('tg','');let DEVID=LS.g('dev','');if(!DEVID){DEVID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(36).padStart(2,'0')).join('').slice(0,28).replace(/[^a-z0-9]/g,'a');LS.s('dev',DEVID)}
-const normTg=v=>{v=(v||'').trim().replace(/^https?:\/\/t\.me\//,'');if(v&&v[0]!=='@')v='@'+v;return v};
-let syncT=0;
-function syncCalls(){clearTimeout(syncT);if(!S.tg)return;syncT=setTimeout(async()=>{
-  const now=Date.now(),items=S.rems.filter(r=>!r.fired&&r.at>now-60000).map(r=>({id:r.id,at:r.at,text:r.text,say:remPhrase(r)}));
-  try{const r=await fetch(CALLAPI+'sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:DEVID,tg:S.tg,items})});const j=await r.json();log('sync',r.status,j.n);
-    if(r.ok){S.synced=new Set(items.map(i=>i.id));render()}}catch(e){log('sync FAIL',e.message)}
-},800)}
-async function tgTest(){
-  const v=normTg($('tg').value);$('tg').value=v;
-  if(!/^@[A-Za-z0-9_]{4,32}$/.test(v)){$('tgmsg').textContent='Впишите ник латиницей, например @dilshod_design';return}
-  S.tg=v;LS.s('tg',v);$('tgmsg').textContent='Звоню… возьмите трубку в Telegram.';
-  try{const r=await fetch(CALLAPI+'test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:DEVID,tg:v})});const j=await r.json();log('test',r.status,j.msg||j.error);
-    $('tgmsg').textContent=r.status===429?'Подождите минуту между тестами.':j.ok?'✓ Звонок отправлен. Если не позвонило — повторите шаг 1 (разрешение).':(/not authorized|not received/i.test(j.msg||'')?'Звонки ещё не разрешены. Сделайте шаг 1 и повторите тест.':'Ответ сервиса: '+(j.msg||j.error||'ошибка').replace(/window\.dataLayer[^)]*\)[^)]*\)[^)]*\);?/g,'').slice(0,200));
-    syncCalls()}catch(e){$('tgmsg').textContent='Нет связи с сервером: '+e.message}
+S.tgOn=LS.g('tgon',false);let DEVID=LS.g('dev','');if(!DEVID){DEVID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(36).padStart(2,'0')).join('').slice(0,28).replace(/[^a-z0-9]/g,'a');LS.s('dev',DEVID)}
+const VUP=new Set(LS.g('vup',[]));
+const post=async(path,body)=>{const r=await fetch(CALLAPI+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:DEVID,...body})});let j={};try{j=await r.json()}catch(e){}return{status:r.status,...j}};
+async function toVoice(wavB64){
+  const types=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/ogg;codecs=opus'];const t=window.MediaRecorder&&types.find(x=>MediaRecorder.isTypeSupported(x));
+  if(!t)return{b64:wavB64,mime:'audio/wav'};
+  try{const a=A();if(a.state!=='running')await Promise.race([a.resume(),sleep(800)]);if(a.state!=='running')throw new Error('ctx');
+    const buf=await a.decodeAudioData(unb64(wavB64).buffer);const dst=a.createMediaStreamDestination(),src=a.createBufferSource();src.buffer=buf;src.connect(dst);
+    const rec=new MediaRecorder(dst.stream,{mimeType:t});const parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);rec.start();src.start();await sleep(buf.duration*1000+400);rec.stop();await done;
+    const bl=new Blob(parts,{type:t.split(';')[0]});const ab=await bl.arrayBuffer();log('voice enc',t,ab.byteLength);return{b64:b64(ab),mime:t.split(';')[0]}}
+  catch(e){log('voice enc FAIL',e.message);return{b64:wavB64,mime:'audio/wav'}}
 }
-$('tgtest').onclick=tgTest;
+let syncT=0,upBusy=false;
+function syncCalls(){clearTimeout(syncT);if(!S.tgOn)return;syncT=setTimeout(async()=>{
+  const now=Date.now(),items=S.rems.filter(r=>!r.fired&&r.at>now-60000).map(r=>({id:r.id,at:r.at,text:r.text}));
+  try{const j=await post('sync',{items});log('sync',j.status,j.n);
+    if(j.ok){S.synced=new Set(items.map(i=>i.id));render();uploadVoices(j.items||[])}else if(j.error==='notlinked'){S.tgOn=false;LS.s('tgon',false)}}catch(e){log('sync FAIL',e.message)}
+},800)}
+async function uploadVoices(list){
+  if(upBusy||!S.key)return;upBusy=true;
+  try{for(const it of list){if(it.v||it.done)continue;const r=S.rems.find(x=>x.id===it.id);if(!r)continue;
+    const w=await prepVoice(r);if(!w)continue;const v=await toVoice(w);const j=await post('voice',{id:r.id,...v});log('voice up',j.status);}}finally{upBusy=false}
+}
+async function tgLink(){
+  const tok=$('tgtok').value.trim();if(!tok){$('tgmsg').textContent='Вставьте токен от @BotFather.';return}
+  $('tgmsg').textContent='Подключаю…';
+  try{const j=await post('link',{tok});
+    if(j.ok){S.tgOn=true;LS.s('tgon',true);$('tgtok').value='';$('tgmsg').textContent='✓ Бот @'+j.bot+' подключён! Проверьте Telegram — там сообщение от Джарвиса.';syncCalls()}
+    else if(j.error==='nochat')$('tgmsg').textContent='Токен верный ✓. Теперь откройте бота @'+j.bot+' в Telegram, нажмите Start (или напишите «привет») и снова нажмите «Подключить».';
+    else $('tgmsg').textContent=j.error||'Ошибка подключения';
+  }catch(e){$('tgmsg').textContent='Нет связи с сервером: '+e.message}
+}
+async function tgTest(){
+  if(!S.tgOn){$('tgmsg').textContent='Сначала подключите бота.';return}
+  $('tgmsg').textContent='Готовлю голос Джарвиса…';unlock();
+  let v={};try{const w=await (S.key?ttsRest('Босс, это Джарвис. Проверка связи. Так будут звучать ваши напоминания.'):null);if(w)v=await toVoice(w)}catch(e){}
+  try{const j=await post('test',v.b64?{b64:v.b64,mime:v.mime}:{});
+    $('tgmsg').textContent=j.status===429?'Подождите 20 секунд между тестами.':j.ok?(v.b64?(j.v?'✓ Отправил сообщение и голос в Telegram.':'Сообщение ушло, голос — нет: '+(j.err||'')):'✓ Сообщение ушло (голос не удалось записать — лимит Gemini?).'):'Ошибка: '+(j.err||j.error||'')}
+  catch(e){$('tgmsg').textContent='Нет связи с сервером: '+e.message}
+}
+$('tglink').onclick=tgLink;$('tgtest').onclick=tgTest;
 syncCalls();
 
 /* ===== Language & settings ===== */
 const lngLabel=()=>{$('lngb').textContent=S.lng==='kk-KZ'?'KZ':'RU'};lngLabel();
 $('lngb').onclick=()=>{S.lng=S.lng==='kk-KZ'?'ru-RU':'kk-KZ';LS.s('lng',S.lng);lngLabel();tone(900,1300,.08,'square',.04)};
-function openSet(msg){$('tg').value=S.tg||'';$('tgmsg').textContent='';$('lvc').replaceChildren(...LVOICES.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}));$('lvc').value=S.lvoice;$('key').value=S.key;$('lng').value=S.lng;fillVoices();$('setmsg').textContent=msg||'';$('set').hidden=false}
+function openSet(msg){$('tgmsg').textContent=S.tgOn?'✓ Бот подключён.':'';$('lvc').replaceChildren(...LVOICES.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}));$('lvc').value=S.lvoice;$('key').value=S.key;$('lng').value=S.lng;fillVoices();$('setmsg').textContent=msg||'';$('set').hidden=false}
 $('gear').onclick=()=>openSet();
 $('ver').onclick=()=>{const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'журнал пуст';log('UA',navigator.userAgent.slice(0,90))};
 $('test').onclick=()=>{unlock();S.voice=$('vc').value;speakAll('Джарвис на связи. Все системы в норме, босс.')};
-$('save').onclick=()=>{{const v=normTg($('tg').value);if(v!==S.tg&&(!v||/^@[A-Za-z0-9_]{4,32}$/.test(v))){S.tg=v;LS.s('tg',v);syncCalls()}}S.lvoice=$('lvc').value;LS.s('lvoice',S.lvoice);if(LV.on)liveStop('Настройки сохранены. Нажмите 🎙.');S.key=$('key').value.trim();S.lng=$('lng').value;S.voice=$('vc').value;LS.s('key',S.key);LS.s('lng',S.lng);LS.s('voice',S.voice);lngLabel();$('set').hidden=true;tone(600,1200,.12,'square',.05)};
+$('save').onclick=()=>{S.lvoice=$('lvc').value;LS.s('lvoice',S.lvoice);if(LV.on)liveStop('Настройки сохранены. Нажмите 🎙.');S.key=$('key').value.trim();S.lng=$('lng').value;S.voice=$('vc').value;LS.s('key',S.key);LS.s('lng',S.lng);LS.s('voice',S.voice);lngLabel();$('set').hidden=true;tone(600,1200,.12,'square',.05)};
 
 /* ===== Boot ===== */
 const BOOT=['> ЯДРО СИСТЕМЫ ............ OK','> ГОЛОСОВОЙ МОДУЛЬ ......... OK','> НЕЙРОСЕТЬ GEMINI ......... '+(S.key?'OK':'НЕТ КЛЮЧА'),'> ПАМЯТЬ ЗАДАЧ ............. OK','> ВСЕ СИСТЕМЫ В НОРМЕ'];
