@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жарвис</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#02070b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Жарвис">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Exo+2:wght@500;700&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#45e6ff;--ink:#d9f7ff;--dim:#6fa5b3;--red:#ff3b4a;--line:rgba(69,230,255,.25)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 38%,#062332 0,#02070b 60%) #02070b;color:var(--ink);font:17px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(69,230,255,.035) 0 1px,transparent 1px 3px);z-index:1}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+h1{margin:0;font:700 18px Orbitron,sans-serif;letter-spacing:.16em;color:var(--c);text-shadow:0 0 12px var(--c)}
+.pill{font:600 13px 'Exo 2',sans-serif;padding:3px 10px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+.pill.on{color:var(--c);border-color:var(--c)}
+#clock{margin-inline-start:auto;font:700 14px Orbitron,sans-serif;color:var(--c)}
+.ib{background:none;border:1px solid var(--line);color:var(--c);border-radius:10px;min-width:44px;min-height:40px;font:700 14px 'Exo 2',sans-serif;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;padding:10px 16px 120px;max-width:1240px;margin:0 auto;position:relative;z-index:2}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.core{display:flex;flex-direction:column;align-items:center}
+#cv{width:min(56vh,100%);aspect-ratio:1;cursor:pointer;display:block;touch-action:manipulation}
+#st{font:700 14px 'Exo 2',sans-serif;letter-spacing:.25em;color:var(--c);margin-top:-6px}
+#heard{color:var(--dim);min-height:1.5em;text-align:center;margin:10px 0 0;font-size:18px}
+#said{font-size:21px;text-align:center;max-width:760px;margin:8px auto 0;min-height:2em;text-shadow:0 0 8px rgba(69,230,255,.35);white-space:pre-wrap}
+.hint{font-size:14px;color:var(--dim);text-align:center;margin:8px 0 0}
+#src{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#src a{color:var(--c);font-size:14px}
+aside{display:flex;flex-direction:column;gap:14px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(4,20,28,.55)}
+.panel h2{margin:0 0 8px;font:700 13px 'Exo 2',sans-serif;letter-spacing:.2em;color:var(--c)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:flex;gap:8px;align-items:flex-start;font-size:16px}li span{flex:1}li small{color:var(--dim);display:block}
+li.done span{text-decoration:line-through;color:var(--dim)}
+.x{background:none;border:0;color:var(--dim);font-size:18px;min-width:36px;min-height:36px;cursor:pointer}
+.empty{color:var(--dim);font-size:15px}
+form#f{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#02070b 35%)}
+#mic{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--c);background:#04131b;color:var(--c);font-size:26px;cursor:pointer;box-shadow:0 0 16px rgba(69,230,255,.35)}
+#mic.live{background:var(--c);color:#02070b;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 34px var(--c)}}
+#q{flex:1;font:inherit;font-size:17px;background:#04131b;color:var(--ink);border:1px solid var(--line);border-radius:30px;padding:0 18px;min-height:60px}
+#go{flex:none;width:60px;height:60px;border-radius:30px;border:1px solid var(--c);background:transparent;color:var(--c);font-size:20px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ov{position:fixed;inset:0;z-index:9;background:#010407;display:grid;place-items:center;text-align:center;padding:24px;overflow:auto}
+.ov[hidden]{display:none}
+.ov h2{font:700 clamp(30px,8vw,60px) Orbitron,sans-serif;letter-spacing:.28em;color:var(--c);text-shadow:0 0 24px var(--c);margin:0 0 8px}
+.big{font:700 16px 'Exo 2',sans-serif;letter-spacing:.22em;color:#02070b;background:var(--c);border:0;border-radius:40px;padding:18px 38px;cursor:pointer;box-shadow:0 0 30px var(--c)}
+#lines{font:600 15px/1.9 'Exo 2',sans-serif;color:var(--c);text-align:start;min-height:170px;margin-top:22px}
+#lines div{opacity:0;animation:in .25s forwards}@keyframes in{to{opacity:1}}
+#set .box{max-width:460px;width:100%;text-align:start;display:flex;flex-direction:column;gap:12px}
+#set label{font:600 14px 'Exo 2',sans-serif;color:var(--c);letter-spacing:.08em}
+#set input,#set select{width:100%;font:inherit;font-size:16px;background:#04131b;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px}
+#set a{color:var(--c)}
+#set .row{display:flex;gap:10px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="ov" id="boot"><div>
+  <h2>J.A.R.V.I.S.</h2>
+  <p style="color:var(--dim);margin:0 0 26px">Жеке көмекші · Личный ассистент</p>
+  <button class="big" id="start">АКТИВАЦИЯ</button>
+  <div id="lines"></div>
+</div></div>
+
+<div class="ov" id="set" hidden><div class="box">
+  <h2 style="font-size:26px;text-align:center">НАСТРОЙКИ</h2>
+  <label for="key">GEMINI API КЛЮЧ</label>
+  <input id="key" type="password" autocomplete="off" placeholder="AIza…">
+  <p class="hint" style="text-align:start;margin:0">Бесплатно: откройте <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → «Create API key» → скопируйте. Ключ хранится только на этом устройстве.</p>
+  <label for="lng">ЯЗЫК РАСПОЗНАВАНИЯ</label>
+  <select id="lng"><option value="ru-RU">Русский</option><option value="kk-KZ">Қазақша</option></select>
+  <label for="vc">ГОЛОС</label>
+  <select id="vc"></select>
+  <div class="row"><button class="ib" id="test" type="button" style="flex:1">▶ Проверить голос</button><button class="big" id="save" type="button" style="flex:1;padding:14px">СОХРАНИТЬ</button></div>
+  <p class="hint" id="setmsg"></p>
+</div></div>
+
+<header>
+  <h1>J.A.R.V.I.S.</h1>
+  <span class="pill" id="sys">ОФЛАЙН</span>
+  <span id="clock">--:--</span>
+  <button class="ib" id="lngb" type="button" aria-label="Язык">RU</button>
+  <button class="ib" id="gear" type="button" aria-label="Настройки">⚙</button>
+</header>
+
+<main>
+  <section class="core">
+    <canvas id="cv" width="800" height="800" aria-label="Нажмите и говорите"></canvas>
+    <div id="st">ОЖИДАНИЕ</div>
+    <p id="heard"></p>
+    <p id="said">Нажмите на ядро и говорите.</p>
+    <div id="src"></div>
+    <p class="hint" id="hint"></p>
+  </section>
+  <aside>
+    <div class="panel"><h2>ЗАДАЧИ · ТАПСЫРМАЛАР</h2><ul id="tasks"></ul></div>
+    <div class="panel"><h2>НАПОМИНАНИЯ</h2><ul id="rems"></ul><p class="hint">Срабатывают, пока Жарвис открыт.</p></div>
+  </aside>
+</main>
+
+<form id="f">
+  <button type="button" id="mic" aria-label="Микрофон">🎙</button>
+  <input id="q" autocomplete="off" placeholder="Спросите Жарвиса…">
+  <button id="go" aria-label="Отправить">➤</button>
+</form>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LS={g(k,d){try{const v=localStorage.getItem('jv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('jv-'+k,JSON.stringify(v))}catch(e){}}};
+const S={st:'idle',hist:LS.g('hist',[]),tasks:LS.g('tasks',[]),rems:LS.g('rems',[]),key:LS.g('key',''),lng:LS.g('lng','ru-RU'),voice:LS.g('voice',''),listening:false};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===== Sound FX ===== */
+let ac;const A=()=>(ac=ac||new (window.AudioContext||window.webkitAudioContext)());
+function tone(f1,f2,dur,type='sine',vol=.12,delay=0){const a=A(),t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+function whoosh(dur,vol){const a=A(),t=a.currentTime,n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=6;f.frequency.setValueAtTime(200,t);f.frequency.exponentialRampToValueAtTime(4000,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.buffer=b;n.connect(f).connect(g).connect(a.destination);n.start(t)}
+const FX={
+  boot(){tone(55,880,1.8,'sawtooth',.07);whoosh(1.8,.25);[0,1,2,3,4,5].forEach(i=>tone(660+i*220,660+i*220,.07,'square',.04,1.9+i*.11));tone(220,220,1.2,'sine',.12,2.7);tone(330,330,1.2,'sine',.08,2.7);tone(440,440,1.2,'sine',.06,2.7)},
+  on(){tone(700,1400,.1,'square',.05);tone(1050,2100,.1,'square',.04,.09)},
+  off(){tone(1400,500,.14,'square',.045)},
+  think(){tone(1800,1800,.04,'sine',.05);tone(2400,2400,.04,'sine',.04,.08)},
+  alert(){[0,.25,.5].forEach(d=>{tone(1200,1200,.15,'square',.08,d);tone(900,900,.15,'square',.06,d+.12)})}
+};
+
+/* ===== Reactor ===== */
+const cv=$('cv'),cx=cv.getContext('2d');let t0=performance.now(),level=0;
+function draw(now){
+  const t=(now-t0)/1000,W=cv.width,c=W/2;cx.clearRect(0,0,W,W);
+  const target={idle:.25,listen:.75,think:.55,speak:.6+.4*Math.abs(Math.sin(t*9)),alert:1}[S.st]||.25;level+=(target-level)*.08;
+  const col=S.st==='alert'?'255,59,74':'69,230,255';
+  const gl=cx.createRadialGradient(c,c,0,c,c,c*.9);gl.addColorStop(0,`rgba(${col},${.35*level+.1})`);gl.addColorStop(.35,`rgba(${col},.06)`);gl.addColorStop(1,'transparent');cx.fillStyle=gl;cx.fillRect(0,0,W,W);
+  cx.lineCap='round';
+  [[.86,1,.6,24,.08],[.74,-1.6,.35,3,.9],[.62,2.4,.5,36,.12],[.5,-1,.25,6,.5],[.38,3,.4,12,.3]].forEach(([r,sp,w,n,gap],k)=>{
+    cx.strokeStyle=`rgba(${col},${.35+.5*level})`;cx.lineWidth=(k%2?3:6)*w*2;cx.shadowColor=`rgb(${col})`;cx.shadowBlur=14*level;
+    const rot=t*sp*(.3+level),seg=Math.PI*2/n;for(let i=0;i<n;i++){cx.beginPath();cx.arc(c,c,c*r,rot+i*seg,rot+(i+1-gap)*seg);cx.stroke()}});
+  if(S.st==='listen'||S.st==='speak'){cx.strokeStyle=`rgba(${col},.8)`;cx.lineWidth=3;cx.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,rr=c*.28+Math.sin(a*8+t*10)*c*.03*level+Math.sin(a*3-t*6)*c*.02;const x=c+Math.cos(a)*rr,y=c+Math.sin(a)*rr;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+  const core=cx.createRadialGradient(c,c,0,c,c,c*.22);core.addColorStop(0,'#fff');core.addColorStop(.3,`rgba(${col},.95)`);core.addColorStop(1,`rgba(${col},0)`);cx.shadowBlur=40*level;cx.fillStyle=core;cx.beginPath();cx.arc(c,c,c*(.16+.03*level),0,Math.PI*2);cx.fill();cx.shadowBlur=0;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+const STN={idle:'ОЖИДАНИЕ',listen:'СЛУШАЮ',think:'АНАЛИЗ',speak:'ГОВОРЮ',alert:'НАПОМИНАНИЕ'};
+const setSt=s=>{S.st=s;$('st').textContent=STN[s]};
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})},1000);
+
+/* ===== Tasks & reminders ===== */
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const fmt=ms=>{const d=new Date(ms),same=d.toDateString()===new Date().toDateString();return (same?'сегодня ':d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
+function save(){LS.s('tasks',S.tasks);LS.s('rems',S.rems);render()}
+function li(text,sub,cls,onx){const l=document.createElement('li');if(cls)l.className=cls;const s=document.createElement('span');s.textContent=text;if(sub){const m=document.createElement('small');m.textContent=sub;s.append(m)}const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Удалить');x.onclick=onx;l.append(s,x);return l}
+function render(){
+  $('tasks').replaceChildren(...S.tasks.map(k=>li(k.text,'',k.done?'done':'',()=>{S.tasks=S.tasks.filter(x=>x.id!==k.id);save()})));
+  if(!S.tasks.length)$('tasks').innerHTML='<li class="empty">Скажите: «добавь задачу…»</li>';
+  $('rems').replaceChildren(...S.rems.slice().sort((a,b)=>a.at-b.at).map(k=>li(k.text,fmt(k.at),k.fired?'done':'',()=>{S.rems=S.rems.filter(x=>x.id!==k.id);save()})));
+  if(!S.rems.length)$('rems').innerHTML='<li class="empty">Скажите: «напомни через 10 минут…»</li>';
+}
+render();
+setInterval(()=>{const now=Date.now();S.rems.filter(r=>!r.fired&&r.at<=now).forEach(r=>{r.fired=true;save();setSt('alert');FX.alert();const m='Босс, напоминание: '+r.text;$('said').textContent=m;setTimeout(()=>speakAll(m),1300)})},10000);
+
+/* ===== Voice out (iPhone/Chrome speechSynthesis) ===== */
+const synth=window.speechSynthesis;
+function voices(){return synth?synth.getVoices():[]}
+function pickVoice(){const vs=voices();return vs.find(v=>v.voiceURI===S.voice)||vs.find(v=>/^ru/i.test(v.lang)&&/yuri|юрий|dmitr|male|муж/i.test(v.name))||vs.find(v=>/^ru/i.test(v.lang))||null}
+function fillVoices(){const vs=voices().filter(v=>/^(ru|kk|en)/i.test(v.lang));$('vc').replaceChildren(...vs.map(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';return o}));const p=pickVoice();if(p)$('vc').value=p.voiceURI}
+if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
+let speaking=0;
+function speakChunk(text){
+  if(!synth||!text.trim())return;
+  const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ru-RU';
+  u.rate=1.05;u.pitch=.8;speaking++;setSt('speak');
+  u.onend=u.onerror=()=>{speaking--;if(speaking<=0){speaking=0;if(S.st==='speak')setSt('idle')}};
+  synth.speak(u);
+}
+function speakAll(text){if(synth)synth.cancel();speaking=0;text.split(/(?<=[.!?…])\s+/).forEach(speakChunk);if(!synth)setSt('idle')}
+function unlock(){try{A().resume()}catch(e){}if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}
+
+/* ===== Brain: Gemini ===== */
+const SYS=()=>`Ты — ДЖАРВИС, личный ИИ-ассистент одного человека: дизайнера из Казахстана, который делает AI-проекты. Обращайся «босс» (рус.) или «бастық» (каз.), но не в каждой фразе.
+ЯЗЫК: отвечай на языке реплики: казахский → казахский, русский → русский.
+СТИЛЬ: уверенно, коротко, с лёгким остроумием, как преданный умный дворецкий. Ответ произносится вслух: 1–3 предложения, без списков, без markdown, без эмодзи. Подробно — только если просят.
+УМЕЕШЬ: отвечать и советовать, составлять план дня, превращать надиктованное в короткий отчёт, писать короткие тексты, переводить.
+ДЕЙСТВИЯ: чтобы изменить задачи и напоминания, добавь В САМОМ КОНЦЕ ответа служебные команды (их не озвучивают):
+[[TASK: текст]] — новая задача; [[DONE: id]] — выполнено; [[DEL: id]] — удалить задачу;
+[[REMIND: YYYY-MM-DD HH:MM | текст]] — напоминание (местное время, вычисли сам от текущего); [[UNREMIND: id]] — удалить напоминание.
+В тексте ответа кратко подтверди действие.
+ЧЕСТНО: ты не видишь телефон, сообщения и чаты. Не выдумывай факты.
+Текущее местное время: ${nowStr()}.
+Задачи: ${JSON.stringify(S.tasks.map(t=>({id:t.id,text:t.text,done:!!t.done})))}
+Напоминания: ${JSON.stringify(S.rems.filter(r=>!r.fired).map(r=>({id:r.id,text:r.text,when:fmt(r.at)})))}`;
+function nowStr(){const n=new Date(),p=x=>String(x).padStart(2,'0');return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}, ${n.toLocaleDateString('ru-RU',{weekday:'long'})}`}
+const WEB=/погод|курс|доллар|евро|рубл|новост|жаңалық|ауа рай|кто выиграл|счёт|цена на|бағам|сколько стоит|сегодня в|теңге/i;
+const MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];
+const clean=t=>t.replace(/\[\[[^\]]*\]\]/g,'').replace(/\[\[[^\]]*$/,'').replace(/[*_#`]/g,'').trim();
+function applyActions(t){
+  const out=[];
+  for(const m of t.matchAll(/\[\[(TASK|DONE|DEL|REMIND|UNREMIND):\s*([^\]]+)\]\]/g)){
+    const [_,k,v]=m,val=v.trim();
+    if(k==='TASK')S.tasks.push({id:rid(),text:val.slice(0,200),done:false});
+    if(k==='DONE'){const x=S.tasks.find(x=>x.id===val);if(x)x.done=true}
+    if(k==='DEL')S.tasks=S.tasks.filter(x=>x.id!==val);
+    if(k==='UNREMIND')S.rems=S.rems.filter(x=>x.id!==val);
+    if(k==='REMIND'){const[a,b]=val.split('|');const d=(a||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(d){const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();if(ms>Date.now()-60000)S.rems.push({id:rid(),text:(b||'').trim().slice(0,200)||'напоминание',at:ms,fired:false})}}
+    out.push(k);
+  }
+  if(out.length)save();
+}
+async function gemini(body,onText){
+  let lastErr='';
+  for(const m of MODELS){
+    for(const thin of [true,false]){
+      const b=JSON.parse(JSON.stringify(body));if(thin)b.generationConfig.thinkingConfig={thinkingBudget:0};
+      let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(b)})}catch(e){lastErr='сеть';continue}
+      if(!r.ok){const j=await r.json().catch(()=>({}));lastErr=(j.error&&j.error.message)||('HTTP '+r.status);if(r.status===400&&thin)continue;if(r.status===400||r.status===403||r.status===401)throw new Error(lastErr);break}
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='',src=[];
+      for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
+          try{const j=JSON.parse(line.slice(5));const c=j.candidates&&j.candidates[0];const parts=(c&&c.content&&c.content.parts)||[];for(const p of parts)if(p.text&&!p.thought){full+=p.text;onText(full)}
+            const g=c&&c.groundingMetadata;if(g&&g.groundingChunks)g.groundingChunks.forEach(x=>x.web&&src.push(x.web))}catch(e){}}}
+      return {text:full,src};
+    }
+  }
+  throw new Error(lastErr||'нет ответа');
+}
+async function ask(text){
+  text=(text||'').trim();if(!text)return;
+  if(!S.key){openSet('Сначала вставьте бесплатный ключ Gemini.');return}
+  $('heard').textContent='« '+text+' »';$('src').replaceChildren();setSt('think');FX.think();$('said').textContent='…';
+  if(synth)synth.cancel();speaking=0;
+  S.hist.push({role:'user',parts:[{text}]});S.hist=S.hist.slice(-12);while(S.hist.length&&S.hist[0].role!=='user')S.hist.shift();
+  const body={systemInstruction:{parts:[{text:SYS()}]},contents:S.hist,generationConfig:{maxOutputTokens:600,temperature:.7}};
+  if(WEB.test(text))body.tools=[{google_search:{}}];
+  let spoken=0;
+  const feed=(full,final)=>{const vis=clean(full);$('said').textContent=vis;
+    const rest=vis.slice(spoken);let m=final?rest.length:0;
+    if(!final){const re=/[.!?…](\s|$)/g;let x;while((x=re.exec(rest)))m=x.index+1}
+    if(m>0){const chunk=rest.slice(0,m);spoken+=m;speakChunk(chunk)}};
+  try{
+    const r=await gemini(body,full=>feed(full,false));
+    const ans=r.text.trim()||'Готово, босс.';
+    feed(ans,true);applyActions(ans);
+    S.hist.push({role:'model',parts:[{text:ans}]});LS.s('hist',S.hist.slice(-12));
+    r.src.slice(0,3).forEach(s=>{if(/^https?:\/\//.test(s.uri||'')){const a=document.createElement('a');a.href=s.uri;a.target='_blank';a.rel='noopener';a.textContent=s.title||'источник';$('src').append(a)}});
+    if(!synth)setSt('idle');
+  }catch(e){
+    S.hist.pop();const msg=String(e.message||e);
+    const m=/API key|API_KEY|permission|403|401/i.test(msg)?'Ключ Gemini не подходит, босс. Проверьте его в настройках.':/quota|429|RESOURCE/i.test(msg)?'Бесплатный лимит на минуту исчерпан. Подождите немного, босс.':'Сбой связи, босс. Повторите.';
+    $('said').textContent=m;$('hint').textContent=msg.slice(0,160);speakAll(m);
+  }
+}
+
+/* ===== Voice in (Safari/Chrome SpeechRecognition) ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,finalTxt='';
+function micClick(){
+  unlock();
+  if(!SR){$('q').focus();$('hint').textContent='Распознавание речи недоступно — используйте 🎤 на клавиатуре.';return}
+  if(S.listening){rec&&rec.stop();return}
+  if(synth)synth.cancel();
+  finalTxt='';rec=new SR();rec.lang=S.lng;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTxt+=r[0].transcript+' ';else interim+=r[0].transcript}$('heard').textContent=(finalTxt+interim).trim()};
+  rec.onerror=e=>{$('hint').textContent=e.error==='not-allowed'?'Разрешите микрофон: Настройки → Safari → Микрофон.':'Ошибка микрофона: '+e.error};
+  rec.onend=()=>{S.listening=false;$('mic').classList.remove('live');FX.off();const t=finalTxt.trim()||($('heard').textContent||'').replace(/^Слушаю…$/,'').trim();if(t)ask(t);else setSt('idle')};
+  try{rec.start();S.listening=true;$('mic').classList.add('live');setSt('listen');FX.on();$('heard').textContent='Слушаю…';$('hint').textContent=''}catch(e){$('hint').textContent='Микрофон занят, попробуйте ещё раз.'}
+}
+$('mic').onclick=micClick;$('cv').onclick=micClick;
+addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement!==$('q')&&$('boot').hidden&&$('set').hidden){e.preventDefault();micClick()}});
+$('f').onsubmit=e=>{e.preventDefault();unlock();const v=$('q').value;$('q').value='';$('q').blur();ask(v)};
+
+/* ===== Language & settings ===== */
+const lngLabel=()=>{$('lngb').textContent=S.lng==='kk-KZ'?'KZ':'RU'};lngLabel();
+$('lngb').onclick=()=>{S.lng=S.lng==='kk-KZ'?'ru-RU':'kk-KZ';LS.s('lng',S.lng);lngLabel();tone(900,1300,.08,'square',.04)};
+function openSet(msg){$('key').value=S.key;$('lng').value=S.lng;fillVoices();$('setmsg').textContent=msg||'';$('set').hidden=false}
+$('gear').onclick=()=>openSet();
+$('test').onclick=()=>{unlock();S.voice=$('vc').value;speakAll('Джарвис на связи. Все системы в норме, босс.')};
+$('save').onclick=()=>{S.key=$('key').value.trim();S.lng=$('lng').value;S.voice=$('vc').value;LS.s('key',S.key);LS.s('lng',S.lng);LS.s('voice',S.voice);lngLabel();$('set').hidden=true;tone(600,1200,.12,'square',.05)};
+
+/* ===== Boot ===== */
+const BOOT=['> ЯДРО СИСТЕМЫ ............ OK','> ГОЛОСОВОЙ МОДУЛЬ ......... OK','> НЕЙРОСЕТЬ GEMINI ......... '+(S.key?'OK':'НЕТ КЛЮЧА'),'> ПАМЯТЬ ЗАДАЧ ............. OK','> ВСЕ СИСТЕМЫ В НОРМЕ'];
+$('start').onclick=async()=>{
+  unlock();FX.boot();$('start').hidden=true;
+  for(const l of BOOT){const d=document.createElement('div');d.textContent=l;$('lines').append(d);tone(1400,1400,.03,'square',.03);await sleep(450)}
+  await sleep(400);$('boot').hidden=true;$('sys').textContent='ОНЛАЙН';$('sys').classList.add('on');
+  const h=new Date().getHours(),g=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
+  const open=S.tasks.filter(t=>!t.done).length;
+  const msg=`${g}, босс. Джарвис онлайн. ${open?'Открытых задач: '+open+'.':''} Слушаю вас.`.replace(/\s+/g,' ');
+  $('said').textContent=msg;speakAll(msg);
+  if(!S.key)setTimeout(()=>openSet('Для работы нужен бесплатный ключ Gemini.'),2500);
+  if(!SR)$('hint').textContent='Голосовой ввод недоступен в этом браузере — используйте 🎤 на клавиатуре.';
+};
+}
+</script>
+</body>
+</html>
