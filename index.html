@@ -64,6 +64,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #set .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #mic.conv{box-shadow:0 0 0 3px #3ff,0 0 28px #3ff;animation:cpulse 1.6s infinite}@keyframes cpulse{50%{box-shadow:0 0 0 6px #3ff8,0 0 40px #3ff}}
+.iosb{background:#45e6ff1a;border:1px solid var(--c);color:var(--c);border-radius:8px;padding:6px 8px;font:600 13px 'Exo 2',sans-serif;cursor:pointer;margin-inline:6px;white-space:nowrap}
+#help ol{text-align:start;padding-inline-start:22px;margin:6px 0}#help{place-items:start center}#help .box{width:100%;font-size:16px}#help li{display:list-item;margin:6px 0}#help h2{font:700 20px/1.3 'Exo 2',sans-serif!important;letter-spacing:0!important;text-shadow:none!important}#help b{color:var(--c)}#help h3{font:700 16px 'Exo 2',sans-serif;color:var(--c);margin:18px 0 4px;text-align:start}
 </style>
 </head>
 <body>
@@ -85,6 +87,40 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <p id="atext" style="font:700 30px/1.3 'Exo 2',sans-serif;color:#fff;margin:24px 0 34px"></p>
   <button id="aok" type="button" style="font:700 22px 'Exo 2',sans-serif;padding:20px 48px;border-radius:18px;border:2px solid #ff3b4a;background:#ff3b4a22;color:#fff">✓ ПОНЯЛ</button>
 </div></div>
+<div class="ov" id="help" hidden><div class="box" style="max-width:560px;text-align:start;line-height:1.45">
+  <h2 style="font:700 20px 'Exo 2',sans-serif;color:var(--c);margin:0">Будильник Жарвиса — работает при заблокированном телефоне</h2>
+  <p>Будильник iPhone громко звонит. Вы нажимаете «Остановить» — и Джарвис своим голосом говорит, о чём напоминание. Настраивается один раз, ~5 минут. Нужен iOS 17 или новее.</p>
+  <h3>Часть 1. Команда «Jarvis»</h3>
+  <ol>
+    <li>Откройте приложение <b>«Команды»</b> → вкладка «Команды» → <b>＋</b>. Назовите команду ровно <b>Jarvis</b>.</li>
+    <li>Добавьте действие <b>«Получить буфер обмена»</b>.</li>
+    <li>Добавьте <b>«Разделить текст»</b>: текст — «Буфер обмена», разделитель «Произвольный» → <b>|</b> (вертикальная черта).</li>
+    <li><b>«Получить объект из списка»</b> → «Объект с индексом» → <b>2</b> (это время).</li>
+    <li>Ещё раз <b>«Получить объект из списка»</b> из «Разделённого текста» → индекс <b>3</b> (это текст).</li>
+    <li><b>«Создать будильник»</b> (приложение Часы). Время — объект №2, Метка — объект №3.</li>
+    <li><b>«Получить объект из списка»</b> из «Разделённого текста» → индекс <b>4</b> (это голос).</li>
+    <li><b>«Base64»</b> → режим <b>«Декодировать»</b>.</li>
+    <li>Ещё раз <b>«Получить объект из списка»</b> из «Разделённого текста» → индекс <b>1</b> (это имя файла).</li>
+    <li><b>«Задать имя»</b>: для «Результата Base64» имя = объект №1 и <b>.wav</b> в конце.</li>
+    <li><b>«Сохранить файл»</b>: выключите «Спрашивать, куда сохранить», Путь: <b>/Jarvis/</b>, включите «Перезаписать».</li>
+  </ol>
+  <h3>Часть 2. Автоматизация (голос после будильника)</h3>
+  <ol>
+    <li>«Команды» → вкладка <b>«Автоматизация»</b> → <b>＋</b> → <b>«Будильник»</b> → <b>«Остановлен»</b> → «Любой» → <b>«Запускать сразу»</b> → Далее → «Новая пустая автоматизация».</li>
+    <li><b>«Получить содержимое папки»</b> → папка <b>Команды / Jarvis</b>.</li>
+    <li><b>«Фильтровать файлы»</b> → Сортировать по «Имя», «А–Я», Ограничить — <b>1</b>.</li>
+    <li><b>«Воспроизвести звук»</b> → «Файлы».</li>
+    <li><b>«Удалить файлы»</b> → «Файлы», выключите «Подтвердить удаление».</li>
+  </ol>
+  <h3>Как пользоваться</h3>
+  <ol>
+    <li>Скажите Жарвису: «Напомни завтра в 7:00 позвонить клиенту».</li>
+    <li>В списке напоминаний нажмите <b>«⏰ на iPhone»</b> → откроется «Команды», будильник поставится сам.</li>
+    <li>Утром звонит будильник → «Остановить» → Джарвис говорит напоминание.</li>
+  </ol>
+  <p style="color:var(--dim)">Работает для напоминаний на ближайшие 24 часа. Громкость — кнопками сбоку.</p>
+  <button class="big" id="helpx" type="button" style="padding:14px;width:100%">ПОНЯТНО</button>
+</div></div>
 <div class="ov" id="set" hidden><div class="box">
   <h2 style="font-size:26px;text-align:center">НАСТРОЙКИ</h2>
   <label for="key">GEMINI API КЛЮЧ</label>
@@ -104,7 +140,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <h1>J.A.R.V.I.S.</h1>
   <span class="pill" id="sys">ОФЛАЙН</span>
   <span id="clock">--:--</span>
-  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v7</button>
+  <button class="ib" id="ver" type="button" style="min-width:0;padding:0 8px;font-size:12px">v8</button>
   <button class="ib" id="moon" type="button" aria-label="Ночной режим">🌙</button>
   <button class="ib" id="lngb" type="button" aria-label="Язык">RU</button>
   <button class="ib" id="gear" type="button" aria-label="Настройки">⚙</button>
@@ -121,7 +157,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </section>
   <aside>
     <div class="panel"><h2>ЗАДАЧИ · ТАПСЫРМАЛАР</h2><ul id="tasks"></ul></div>
-    <div class="panel"><h2>НАПОМИНАНИЯ</h2><ul id="rems"></ul><p class="hint">Срабатывают, пока Жарвис открыт.</p></div>
+    <div class="panel"><h2>НАПОМИНАНИЯ</h2><ul id="rems"></ul><p class="hint">Голосом — пока Жарвис открыт (🌙). Если телефон заблокирован — нажмите «⏰ на iPhone». <button type="button" id="helpb" class="iosb">Как настроить?</button></p></div>
   </aside>
 </main>
 <pre id="log" hidden style="position:relative;z-index:3;margin:0 16px 130px;padding:10px;border:1px solid var(--line);border-radius:10px;font:12px/1.4 monospace;color:#9fe;white-space:pre-wrap;max-height:40vh;overflow:auto"></pre>
@@ -138,7 +174,7 @@ const $=i=>document.getElementById(i);
 const LS={g(k,d){try{const v=localStorage.getItem('jv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('jv-'+k,JSON.stringify(v))}catch(e){}}};
 const S={st:'idle',hist:LS.g('hist',[]),tasks:LS.g('tasks',[]),rems:LS.g('rems',[]),key:LS.g('key',''),lng:LS.g('lng','ru-RU'),voice:LS.g('voice',''),listening:false};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const VER='7';
+const VER='8';
 const LOG=[];function log(...a){const l=new Date().toTimeString().slice(0,8)+' '+a.join(' ');LOG.push(l);if(LOG.length>60)LOG.shift();const el=$('log');if(el&&!el.hidden)el.textContent=LOG.join('\n')}
 addEventListener('error',e=>log('ERR',e.message));addEventListener('unhandledrejection',e=>log('ERR',e.reason&&e.reason.message||e.reason));
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==VER&&!sessionStorage.getItem('jv-up'+v)){sessionStorage.setItem('jv-up'+v,'1');location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
@@ -183,7 +219,7 @@ function li(text,sub,cls,onx){const l=document.createElement('li');if(cls)l.clas
 function render(){
   $('tasks').replaceChildren(...S.tasks.map(k=>li(k.text,'',k.done?'done':'',()=>{S.tasks=S.tasks.filter(x=>x.id!==k.id);save()})));
   if(!S.tasks.length)$('tasks').innerHTML='<li class="empty">Скажите: «добавь задачу…»</li>';
-  $('rems').replaceChildren(...S.rems.slice().sort((a,b)=>a.at-b.at).map(k=>li(k.text,fmt(k.at),k.fired?'done':'',()=>{S.rems=S.rems.filter(x=>x.id!==k.id);save()})));
+  $('rems').replaceChildren(...S.rems.slice().sort((a,b)=>a.at-b.at).map(k=>{const l=li(k.text,fmt(k.at),k.fired?'done':'',()=>{S.rems=S.rems.filter(x=>x.id!==k.id);save()});let b=null;try{b=iosBtn(k)}catch(e){}if(b)l.insertBefore(b,l.lastChild);return l}));
   if(!S.rems.length)$('rems').innerHTML='<li class="empty">Скажите: «напомни через 10 минут…»</li>';
 }
 render();
@@ -362,7 +398,7 @@ function lvTool(name,a){a=a||{};
   if(name==='add_task'){const t={id:rid(),text:String(a.text||'').slice(0,200),done:false};S.tasks.push(t);save();return{ok:true,id:t.id}}
   if(name==='complete_task'){const x=S.tasks.find(x=>x.id===a.id);if(x){x.done=true;save()}return{ok:!!x}}
   if(name==='delete_task'){const n=S.tasks.length;S.tasks=S.tasks.filter(x=>x.id!==a.id);save();return{ok:S.tasks.length<n}}
-  if(name==='add_reminder'){const d=String(a.when||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(!d)return{ok:false,error:'bad time format'};const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();const r={id:rid(),text:String(a.text||'напоминание').slice(0,200),at:ms,fired:false};S.rems.push(r);save();return{ok:true,id:r.id,when:fmt(ms),note:'Напоминание сработает голосом, если Жарвис открыт. Предложи пользователю на ночь включить ночной режим (кнопка 🌙) и оставить телефон на зарядке'}}
+  if(name==='add_reminder'){const d=String(a.when||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);if(!d)return{ok:false,error:'bad time format'};const ms=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5]).getTime();const r={id:rid(),text:String(a.text||'напоминание').slice(0,200),at:ms,fired:false};S.rems.push(r);save();return{ok:true,id:r.id,when:fmt(ms),note:'Напоминание сработает голосом, если Жарвис открыт (ночной режим 🌙). Если телефон будет заблокирован — скажи пользователю нажать «⏰ на iPhone» в списке напоминаний, тогда поставится будильник iPhone с голосом Джарвиса'}}
   if(name==='delete_reminder'){S.rems=S.rems.filter(x=>x.id!==a.id);save();return{ok:true}}
   if(name==='list_all')return{tasks:S.tasks,reminders:S.rems.filter(r=>!r.fired).map(r=>({id:r.id,text:r.text,when:fmt(r.at)}))};
   if(name==='end_conversation'){setTimeout(()=>liveStop('Разговор завершён. Нажмите 🎙, чтобы позвать Жарвиса.'),2500);return{ok:true}}
@@ -494,6 +530,58 @@ function fireReminder(r){
 function alarmAck(){alarmR=null;clearTimeout(alarmT);$('alarm').hidden=true;setSt(LV.on?'listen':'idle');if(nightOn)$('night').hidden=false;render()}
 $('aok').onclick=()=>{unlock();alarmAck()};
 $('moon').onclick=nightStart;$('night').onclick=nightStop;
+
+/* ===== iPhone alarm + Jarvis voice file (works when phone is locked, via Shortcuts) ===== */
+const VOICE={},VPEND={};
+function remPhrase(r){const d=new Date(r.at),h=d.getHours();const g=h>=4&&h<12?'Доброе утро, босс.':h<18?'Босс, добрый день.':'Добрый вечер, босс.';return g+' Это Джарвис. Напоминаю: '+r.text+'.'}
+function wavB64(pcm,rate){const n=pcm.length,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n,true);b.set(pcm,44);return b64(b.buffer)}
+const unb64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+async function ttsRest(text){
+  let models=['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts'];
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=300',{headers:{'x-goog-api-key':S.key}});if(r.ok){const j=await r.json();const t=(j.models||[]).map(m=>m.name.replace(/^models\//,'')).filter(n=>/tts/.test(n)).sort((a,b)=>(/flash/.test(b)-/flash/.test(a)));if(t.length)models=[...new Set([...t,...models])]}}catch(e){}
+  for(const m of models){
+    try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':S.key},
+      body:JSON.stringify({contents:[{parts:[{text:'Скажи бархатным, уверенным, спокойным голосом, как ИИ-дворецкий: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.lvoice}}}}})});
+      if(!r.ok){log('TTS',m,r.status);continue}
+      const j=await r.json();const p=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=p.find(x=>x.inlineData);if(!a)continue;
+      const rate=+((a.inlineData.mimeType||'').match(/rate=(\d+)/)||[0,24000])[1];log('TTS OK',m);return wavB64(unb64(a.inlineData.data),rate)}catch(e){log('TTS err',e.message)}
+  }
+  return null;
+}
+function ttsLive(text){return new Promise((res)=>{
+  const model=LS.g('lmodel','')||FALLBACK_MODELS[0];const chunks=[];let done=false;const fin=v=>{if(done)return;done=true;try{ws.close()}catch(e){}res(v)};
+  const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key));ws.binaryType='arraybuffer';
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.lvoice}}}},systemInstruction:{parts:[{text:'Ты диктор-Джарвис. Произнеси присланный текст дословно, бархатным уверенным голосом, ничего не добавляя.'}]}}}));
+  ws.onmessage=e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
+    if(m.setupComplete)ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text}]}],turnComplete:true}}));
+    const sc=m.serverContent;if(sc&&sc.modelTurn)for(const p of sc.modelTurn.parts||[])if(p.inlineData)chunks.push(unb64(p.inlineData.data));
+    if(sc&&sc.turnComplete){const n=chunks.reduce((a,c)=>a+c.length,0),all=new Uint8Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}fin(n?wavB64(all,24000):null)}};
+  ws.onclose=()=>fin(null);setTimeout(()=>fin(null),25000);
+})}
+async function prepVoice(r){
+  if(VOICE[r.id]||VPEND[r.id]||!S.key)return VOICE[r.id];
+  VPEND[r.id]=(async()=>{const t=remPhrase(r);let w=await ttsRest(t);if(!w){log('TTS → live');w=await ttsLive(t)}if(w)VOICE[r.id]=w;delete VPEND[r.id];render();return w})();
+  return VPEND[r.id];
+}
+const p2=x=>String(x).padStart(2,'0');
+function iosPayload(r){const d=new Date(r.at);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}|${p2(d.getHours())}:${p2(d.getMinutes())}|Джарвис: ${r.text.replace(/\|/g,'/')}|${VOICE[r.id]}`}
+async function sendToIphone(r){
+  if(!VOICE[r.id]){$('hint').textContent='Готовлю голос Джарвиса…';await prepVoice(r);if(VOICE[r.id])$('hint').textContent='Голос готов. Нажмите «⏰ на iPhone» ещё раз.';else $('hint').textContent='Не удалось записать голос (лимит Gemini?). Попробуйте позже.';return}
+  const txt=iosPayload(r);
+  try{await navigator.clipboard.writeText(txt)}catch(e){log('clipboard FAIL',e.message);$('hint').textContent='Не удалось скопировать. Разрешите вставку и попробуйте ещё раз.';return}
+  r.ios=true;save();location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Jarvis')+'&input=clipboard';
+}
+function iosBtn(r){
+  if(r.fired||r.at-Date.now()>23.5*3600e3||r.at<Date.now())return null;
+  const b=document.createElement('button');b.type='button';b.className='iosb';
+  b.textContent=r.ios?'✓ на iPhone':VPEND[r.id]?'⏳ голос…':VOICE[r.id]?'⏰ на iPhone':'⏰ на iPhone';
+  b.onclick=e=>{e.stopPropagation();unlock();sendToIphone(r)};
+  if(!VOICE[r.id]&&!VPEND[r.id]&&S.key)setTimeout(()=>prepVoice(r),300);
+  return b;
+}
+render();
+$('helpb').onclick=()=>{$('help').hidden=false};$('helpx').onclick=()=>{$('help').hidden=true};
 
 /* ===== Language & settings ===== */
 const lngLabel=()=>{$('lngb').textContent=S.lng==='kk-KZ'?'KZ':'RU'};lngLabel();
