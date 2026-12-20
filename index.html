@@ -171,16 +171,30 @@ function voices(){return synth?synth.getVoices():[]}
 function pickVoice(){const vs=voices();return vs.find(v=>v.voiceURI===S.voice)||vs.find(v=>/^ru/i.test(v.lang)&&/yuri|юрий|dmitr|male|муж/i.test(v.name))||vs.find(v=>/^ru/i.test(v.lang))||null}
 function fillVoices(){const vs=voices().filter(v=>/^(ru|kk|en)/i.test(v.lang));$('vc').replaceChildren(...vs.map(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';return o}));const p=pickVoice();if(p)$('vc').value=p.voiceURI}
 if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
-let speaking=0;
+let speaking=0,started=false,keep=[],sayT=0;
+function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,44100,true);d.setUint32(28,88200,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let silEl=null;
+function stopSpeech(){if(synth&&speaking>0)synth.cancel();speaking=0;keep=[]}
 function speakChunk(text){
   if(!synth||!text.trim())return;
   const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ru-RU';
-  u.rate=1.05;u.pitch=.8;speaking++;setSt('speak');
-  u.onend=u.onerror=()=>{speaking--;if(speaking<=0){speaking=0;if(S.st==='speak')setSt('idle')}};
+  u.rate=1.05;u.pitch=.85;u.volume=1;speaking++;setSt('speak');keep.push(u);
+  u.onstart=()=>{started=true;$('hint').textContent=''};
+  u.onend=u.onerror=e=>{if(e&&e.error&&e.error!=='interrupted'&&e.error!=='canceled')$('hint').textContent='Голос: ошибка '+e.error;keep=keep.filter(x=>x!==u);speaking--;if(speaking<=0){speaking=0;if(S.st==='speak')setSt('idle')}};
+  if(synth.paused)synth.resume();
   synth.speak(u);
+  if(speaking===1){clearTimeout(sayT);started=false}
+  if(speaking===1)sayT=setTimeout(()=>{if(!started&&speaking>0){$('hint').textContent='🔇 Голос не идёт: выключите беззвучный режим (переключатель сбоку iPhone) и прибавьте громкость, затем нажмите ⚙ → «Проверить голос».'}},3500);
 }
-function speakAll(text){if(synth)synth.cancel();speaking=0;text.split(/(?<=[.!?…])\s+/).forEach(speakChunk);if(!synth)setSt('idle')}
-function unlock(){try{A().resume()}catch(e){}if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}
+function speakAll(text){if(!synth){setSt('idle');return}const had=speaking>0;stopSpeech();const go=()=>text.split(/(?<=[.!?…])\s+/).forEach(speakChunk);had?setTimeout(go,150):go()}
+function unlock(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{A().resume()}catch(e){}
+  try{if(!silEl){silEl=new Audio(silentWav());silEl.setAttribute('playsinline','')}silEl.play().catch(()=>{})}catch(e){}
+  if(synth&&!unlock.done){unlock.done=true;const u=new SpeechSynthesisUtterance('.');u.volume=0.01;u.rate=2;synth.speak(u)}
+}
 
 /* ===== Brain: Gemini ===== */
 const SYS=()=>`Ты — ДЖАРВИС, личный ИИ-ассистент одного человека: дизайнера из Казахстана, который делает AI-проекты. Обращайся «босс» (рус.) или «бастық» (каз.), но не в каждой фразе.
@@ -233,7 +247,7 @@ async function ask(text){
   text=(text||'').trim();if(!text)return;
   if(!S.key){openSet('Сначала вставьте бесплатный ключ Gemini.');return}
   $('heard').textContent='« '+text+' »';$('src').replaceChildren();setSt('think');FX.think();$('said').textContent='…';
-  if(synth)synth.cancel();speaking=0;
+  stopSpeech();
   S.hist.push({role:'user',parts:[{text}]});S.hist=S.hist.slice(-12);while(S.hist.length&&S.hist[0].role!=='user')S.hist.shift();
   const body={systemInstruction:{parts:[{text:SYS()}]},contents:S.hist,generationConfig:{maxOutputTokens:600,temperature:.7}};
   if(WEB.test(text))body.tools=[{google_search:{}}];
@@ -262,7 +276,7 @@ function micClick(){
   unlock();
   if(!SR){$('q').focus();$('hint').textContent='Распознавание речи недоступно — используйте 🎤 на клавиатуре.';return}
   if(S.listening){rec&&rec.stop();return}
-  if(synth)synth.cancel();
+  stopSpeech();
   finalTxt='';rec=new SR();rec.lang=S.lng;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTxt+=r[0].transcript+' ';else interim+=r[0].transcript}$('heard').textContent=(finalTxt+interim).trim()};
   rec.onerror=e=>{$('hint').textContent=e.error==='not-allowed'?'Разрешите микрофон: Настройки → Safari → Микрофон.':'Ошибка микрофона: '+e.error};
