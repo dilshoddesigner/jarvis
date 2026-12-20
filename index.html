@@ -60,6 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #set a{color:var(--c)}
 #set .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#mic.conv{box-shadow:0 0 0 3px #3ff,0 0 28px #3ff;animation:cpulse 1.6s infinite}@keyframes cpulse{50%{box-shadow:0 0 0 6px #3ff8,0 0 40px #3ff}}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <canvas id="cv" width="800" height="800" aria-label="Нажмите и говорите"></canvas>
     <div id="st">ГОТОВ · НАЖМИТЕ 🎙</div>
     <p id="heard"></p>
-    <p id="said">Нажмите на ядро и говорите.</p>
+    <p id="said">Нажмите 🎙 один раз — и просто разговаривайте. Скажите «стоп», чтобы закончить.</p>
     <div id="src"></div>
     <p class="hint" id="hint"></p>
   </section>
@@ -182,11 +183,11 @@ function speakChunk(text){
   const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ru-RU';
   u.rate=1.05;u.pitch=.85;u.volume=1;speaking++;setSt('speak');keep.push(u);
   u.onstart=()=>{started=true;$('hint').textContent=''};
-  u.onend=u.onerror=e=>{if(e&&e.error&&e.error!=='interrupted'&&e.error!=='canceled')$('hint').textContent='Голос: ошибка '+e.error;keep=keep.filter(x=>x!==u);speaking--;if(speaking<=0){speaking=0;if(S.st==='speak')setSt('idle')}};
+  u.onend=u.onerror=e=>{if(e&&e.error&&e.error!=='interrupted'&&e.error!=='canceled')$('hint').textContent='Голос: ошибка '+e.error;keep=keep.filter(x=>x!==u);speaking--;if(speaking<=0){speaking=0;if(S.st==='speak'){setSt('idle');convNext()}}};
   if(synth.paused)synth.resume();
   synth.speak(u);
   if(speaking===1){clearTimeout(sayT);started=false}
-  if(speaking===1)sayT=setTimeout(()=>{if(!started&&speaking>0){$('hint').textContent='🔇 Голос не идёт: выключите беззвучный режим (переключатель сбоку iPhone) и прибавьте громкость, затем нажмите ⚙ → «Проверить голос».'}},3500);
+  if(speaking===1)sayT=setTimeout(()=>{if(!started&&speaking>0){stopSpeech();setSt('idle');convNext();$('hint').textContent='🔇 Голос не идёт: выключите беззвучный режим (переключатель сбоку iPhone) и прибавьте громкость, затем нажмите ⚙ → «Проверить голос».'}},3500);
 }
 function speakAll(text){if(!synth){setSt('idle');return}const had=speaking>0;stopSpeech();const go=()=>text.split(/(?<=[.!?…])\s+/).forEach(speakChunk);had?setTimeout(go,150):go()}
 function unlock(){
@@ -275,20 +276,28 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,f
 let silT=0,capT=0,gotAny=false;
 const MICERR={'not-allowed':'Нет доступа к микрофону. Настройки iPhone → Safari → Микрофон → Разрешить. И включите Siri/Диктовку: Настройки → Siri.','service-not-allowed':'Распознавание речи выключено. Включите: Настройки → Siri → «Слушать Siri» или Настройки → Основные → Клавиатура → Диктовка. Пока можно писать текстом.','no-speech':'Не расслышал, босс. Нажмите 🎙 и говорите сразу.','audio-capture':'Микрофон не найден или занят другим приложением.','network':'Нет связи для распознавания речи.','aborted':''};
 function endRec(){clearTimeout(silT);clearTimeout(capT);try{rec&&rec.stop()}catch(e){}}
+let misses=0,convT=0;
+function setConv(on){S.conv=on;misses=0;clearTimeout(convT);$('mic').classList.toggle('conv',on);if(!on){endRec();$('hint').textContent='Разговор остановлен. Нажмите 🎙, чтобы продолжить.'}}
+function convNext(){clearTimeout(convT);if(S.conv&&!S.listening)convT=setTimeout(()=>{if(S.conv&&!S.listening&&S.st==='idle')listen()},450)}
 function micClick(){
   unlock();
+  if(S.conv||S.listening){setConv(false);stopSpeech();setSt('idle');return}
+  setConv(true);misses=0;listen();
+}
+function listen(){
   if(!SR){$('q').focus();$('hint').textContent='Голосовой ввод недоступен — нажмите 🎤 на клавиатуре и говорите.';return}
-  if(S.listening){endRec();return}
+  if(S.listening)return;
   stopSpeech();
   finalTxt='';gotAny=false;rec=new SR();rec.lang=S.lng;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   rec.onresult=e=>{gotAny=true;let all='';for(let i=0;i<e.results.length;i++)all+=e.results[i][0].transcript;finalTxt=all;$('heard').textContent=all.trim();
     clearTimeout(silT);silT=setTimeout(endRec,1400)};
-  rec.onerror=e=>{const m=MICERR[e.error]!==undefined?MICERR[e.error]:'Ошибка микрофона: '+e.error;if(m){$('hint').textContent=m;if(e.error!=='no-speech')$('said').textContent=m}};
+  rec.onerror=e=>{const m=MICERR[e.error]!==undefined?MICERR[e.error]:'Ошибка микрофона: '+e.error;if(e.error!=='no-speech'&&e.error!=='aborted')S.conv=false,$('mic').classList.remove('conv');if(m){$('hint').textContent=m;if(e.error!=='no-speech')$('said').textContent=m}};
   rec.onend=()=>{clearTimeout(silT);clearTimeout(capT);S.listening=false;$('mic').classList.remove('live');FX.off();
-    const t=finalTxt.trim();if(t)ask(t);else{setSt('idle');if($('heard').textContent==='Слушаю…')$('heard').textContent='';if(!gotAny&&!$('hint').textContent)$('hint').textContent='Ничего не услышал. Нажмите 🎙 ещё раз или напишите текстом.'}};
+    const t=finalTxt.trim();if(t&&/^(стоп|хватит|тоқта|жетер|пока|до свидания|сау бол)[.!]?$/i.test(t)){setConv(false);setSt('idle');$('heard').textContent='« '+t+' »';{const m=S.lng==='kk-KZ'?'Жақсы, бастық. Қажет болсам, шақырыңыз.':'Хорошо, босс. Буду на связи.';$('said').textContent=m;speakAll(m)}return}
+    if(t){misses=0;ask(t)}else{misses++;if(misses>=2&&S.conv){setConv(false)}else if(S.conv){$('hint').textContent='Слушаю дальше…';setSt('idle');convNext();return}setSt('idle');if($('heard').textContent==='Слушаю…')$('heard').textContent='';if(!gotAny&&!$('hint').textContent)$('hint').textContent='Ничего не услышал. Нажмите 🎙 ещё раз или напишите текстом.'}};
   try{rec.start();S.listening=true;$('mic').classList.add('live');setSt('listen');FX.on();$('heard').textContent='Слушаю…';$('hint').textContent='';
     capT=setTimeout(endRec,12000)}
-  catch(e){$('hint').textContent='Микрофон не запустился ('+e.message+'). Напишите текстом.'}
+  catch(e){S.listening=false;if(S.conv){S.conv=false;$('mic').classList.remove('conv');$('hint').textContent='Нажмите 🎙, чтобы ответить.';setSt('idle');return}$('hint').textContent='Микрофон не запустился ('+e.message+'). Напишите текстом.'}
 }
 $('mic').onclick=micClick;$('cv').onclick=micClick;
 addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement!==$('q')&&$('boot').hidden&&$('set').hidden){e.preventDefault();micClick()}});
