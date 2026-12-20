@@ -129,7 +129,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <label for="lng">ЯЗЫК РАСПОЗНАВАНИЯ</label>
   <select id="lng"><option value="ru-RU">Русский</option><option value="kk-KZ">Қазақша</option></select>
   <label for="tg">📞 ЗВОНОК В TELEGRAM (когда телефон заблокирован)</label>
-  <p style="margin:0;color:var(--dim);font-size:14px">1) Откройте <a href="https://t.me/CallMeBot_txtbot" target="_blank" rel="noopener" style="color:var(--c)">@CallMeBot_txtbot</a> в Telegram и нажмите <b>Start</b>. 2) Впишите ниже свой Telegram-ник (Настройки Telegram → «Имя пользователя»). 3) Нажмите «Тест звонка».</p>
+  <p style="margin:0;color:var(--dim);font-size:14px">1) Разрешите звонки: откройте <a href="https://api2.callmebot.com/txt/auth.php" target="_blank" rel="noopener" style="color:var(--c)">эту страницу</a> и войдите через Telegram (или напишите <b>/start</b> боту <a href="https://t.me/CallMeBot_txtbot" target="_blank" rel="noopener" style="color:var(--c)">@CallMeBot_txtbot</a>). 2) Впишите ниже свой Telegram-ник (Настройки Telegram → «Имя пользователя»). 3) Нажмите «Тест звонка».</p>
   <input id="tg" autocomplete="off" placeholder="@ваш_ник">
   <button class="ib" id="tgtest" type="button">📞 Тест звонка</button>
   <p id="tgmsg" style="margin:0;font-size:14px;color:#ffb347"></p>
@@ -604,7 +604,7 @@ async function tgTest(){
   if(!/^@[A-Za-z0-9_]{4,32}$/.test(v)){$('tgmsg').textContent='Впишите ник латиницей, например @dilshod_design';return}
   S.tg=v;LS.s('tg',v);$('tgmsg').textContent='Звоню… возьмите трубку в Telegram.';
   try{const r=await fetch(CALLAPI+'test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:DEVID,tg:v})});const j=await r.json();log('test',r.status,j.msg||j.error);
-    $('tgmsg').textContent=r.status===429?'Подождите минуту между тестами.':j.ok?'✓ Звонок отправлен. Если не позвонило — проверьте, что нажали Start у @CallMeBot_txtbot.':'Ответ сервиса: '+(j.msg||j.error||'ошибка').slice(0,200);
+    $('tgmsg').textContent=r.status===429?'Подождите минуту между тестами.':j.ok?'✓ Звонок отправлен. Если не позвонило — повторите шаг 1 (разрешение).':(/not authorized|not received/i.test(j.msg||'')?'Звонки ещё не разрешены. Сделайте шаг 1 и повторите тест.':'Ответ сервиса: '+(j.msg||j.error||'ошибка').replace(/window\.dataLayer[^)]*\)[^)]*\)[^)]*\);?/g,'').slice(0,200));
     syncCalls()}catch(e){$('tgmsg').textContent='Нет связи с сервером: '+e.message}
 }
 $('tgtest').onclick=tgTest;
