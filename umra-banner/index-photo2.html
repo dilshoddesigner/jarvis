@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Умра сапары — фото постер v2 (3:4)</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #cfe3ee; }
+  :root { --ink: #10231f; --gold: #c9a038; --gold-l: #f0d27c; }
+  .poster { position: relative; width: 1080px; height: 1440px; overflow: hidden; font-family: 'Montserrat', sans-serif; color: var(--ink);
+    background: url(assets/haram.png) -50px -216px / 1180px auto no-repeat; }
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px;
+    background: linear-gradient(180deg, rgba(8,20,18,0) 0%, rgba(8,20,18,.55) 32%, rgba(8,20,18,.9) 55%, #08140f 100%); }
+
+  .logo { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); height: 68px; }
+  .eyebrow { position: absolute; left: 0; right: 0; top: 168px; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: 12px; color: #5b4a22; }
+  .eyebrow b { color: var(--gold); font-weight: 700; margin: 0 6px; }
+  .title { position: absolute; left: 0; right: 0; top: 206px; text-align: center; font-family: 'Noto Serif Display', serif; font-weight: 800; font-size: 128px; line-height: 1; letter-spacing: -2px;
+    background: linear-gradient(95deg, #2a1b0b 10%, #4b3413 45%, #9b7220 75%, #caa036 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tagline { position: absolute; left: 0; right: 0; top: 356px; text-align: center; font-family: 'Noto Serif Display', serif; font-style: italic; font-weight: 500; font-size: 34px; color: #2b2519; }
+  .rule { position: absolute; left: 50%; top: 414px; width: 120px; height: 2px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+  .side { position: absolute; top: 520px; width: 330px; border-radius: 28px; padding: 26px 30px;
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+  .left { left: 40px; background: rgba(255,255,255,.62); box-shadow: 0 20px 50px rgba(20,40,50,.18), inset 0 1.5px 0 rgba(255,255,255,.9); }
+  .right { right: 40px; color: #fff; background: linear-gradient(160deg, rgba(220,182,64,.9), rgba(176,132,30,.85));
+    box-shadow: 0 20px 50px rgba(120,85,10,.3), inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .k { font-size: 15px; font-weight: 800; letter-spacing: 4px; opacity: .75; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 0; border-bottom: 1.5px solid rgba(16,35,31,.12); }
+  .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .row .k { opacity: .6; }
+  .row .v { font-size: 46px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .row .v small { font-size: 22px; font-weight: 700; margin-left: 6px; letter-spacing: 0; }
+  .price { font-size: 92px; font-weight: 800; letter-spacing: -4px; line-height: 1; margin-top: 6px; }
+  .rt { margin-top: 16px; padding-top: 14px; border-top: 1.5px solid rgba(255,255,255,.4); font-size: 17px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+  .rt span { font-weight: 500; opacity: .95; }
+
+  /* bottom */
+  .inc { position: absolute; left: 60px; right: 60px; top: 1118px; text-align: center; color: rgba(255,255,255,.92); font-size: 20px; font-weight: 600; line-height: 1.7; }
+  .inc i { font-style: normal; color: var(--gold-l); margin: 0 10px; }
+  .inc .t { display: block; font-size: 14px; font-weight: 800; letter-spacing: 6px; color: var(--gold-l); margin-bottom: 4px; }
+  .trio { position: absolute; left: 40px; right: 40px; top: 1236px; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 12px; }
+  .box { border-radius: 18px; padding: 12px 18px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #fff; }
+  .box .k { font-size: 13px; letter-spacing: 3px; color: var(--gold-l); opacity: 1; }
+  .box .v { font-size: 24px; font-weight: 800; margin-top: 3px; }
+  .box .v span { color: var(--gold-l); font-size: 15px; letter-spacing: 1px; margin-left: 6px; }
+  .box.g { display: flex; align-items: center; gap: 14px; padding: 8px 16px 8px 8px; }
+  .box.g img { width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--gold-l); }
+  .box.g .v { font-size: 20px; margin: 0; }
+  .box.g .s { font-size: 15px; color: var(--gold-l); font-weight: 600; }
+
+  .cta { position: absolute; left: 40px; right: 40px; bottom: 30px; height: 74px; border-radius: 18px;
+    background: linear-gradient(90deg, #e6c463, #c99a2e); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; color: #1a1408; }
+  .cta .l { font-size: 18px; font-weight: 800; letter-spacing: 3px; }
+  .cta .p { font-size: 38px; font-weight: 800; letter-spacing: -.5px; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="shade"></div>
+
+  <img class="logo" src="assets/logo-dark.png" alt="AJR Travel">
+  <div class="eyebrow"><b>☾</b> РАМАЗАН АЙЫНДАҒЫ <b>☾</b></div>
+  <div class="title">Умра сапары</div>
+  <div class="tagline">14 күндік Рамазан пакеті</div>
+  <div class="rule"></div>
+
+  <div class="side left">
+    <div class="row"><span class="k">БАРУ</span><span class="v">05<small>фев</small></span></div>
+    <div class="row"><span class="k">ҚАЙТУ</span><span class="v">18<small>фев</small></span></div>
+    <div class="row"><span class="k">ҰЗАҚТЫҒЫ</span><span class="v">14<small>күн</small></span></div>
+  </div>
+
+  <div class="side right">
+    <div class="k">БАҒАСЫ</div>
+    <div class="price">1400$</div>
+    <div class="rt">Ташкент – Жидда – Ташкент<br><span>Тікелей рейс · 20 кг жүк</span></div>
+  </div>
+
+  <div class="inc"><span class="t">ПАКЕТКЕ КІРЕДІ</span>
+    Виза<i>·</i>Әуе билеті<i>·</i>Қонақүй<i>·</i>Трансфер<i>·</i>Күніне 2 мезгіл тамақ<br>
+    Экскурсия<i>·</i>Қызыл теңіз<i>·</i>Ұстаз дәрістері<i>·</i>Зәмзәм суы 5 л<i>·</i>Эхрам
+  </div>
+
+  <div class="trio">
+    <div class="box"><div class="k">МЕККЕ</div><div class="v">ОРТАЛЫҚ<span>★★★★</span></div></div>
+    <div class="box"><div class="k">МӘДИНА</div><div class="v">ОРТАЛЫҚ<span>★★★★</span></div></div>
+    <div class="box g"><img src="assets/guide.png" alt="Элмурод"><div><div class="v">Элмурод гидтің</div><div class="s">жетекшілігімен</div></div></div>
+  </div>
+
+  <div class="cta"><span class="l">ҚАЗІР БРОНЬ ЖАСАҢЫЗ</span><span class="p">+7 (778) 290-20-20</span></div>
+</div>
+</body>
+</html>
