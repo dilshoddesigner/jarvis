@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Салам Такси</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFC400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Салам Такси">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--y:#FFC400;--ink:#111;--mut:#6b6b6b;--bg:#fff;--line:#e8e8e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:var(--y);padding:18px 20px 22px;display:flex;align-items:center;gap:12px}
+.logo{font-weight:900;font-size:24px;letter-spacing:.02em}
+.demo{font-size:11px;font-weight:700;background:var(--ink);color:var(--y);border-radius:6px;padding:2px 6px}
+.lng{margin-inline-start:auto;border:2px solid var(--ink);background:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:14px;padding:6px 10px;color:var(--ink);cursor:pointer}
+main{flex:1;padding:22px 20px;display:flex;flex-direction:column;gap:16px;max-width:520px;width:100%;margin:0 auto}
+.loc{display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;font-size:16px}
+.loc b{font-weight:600}.loc small{display:block;color:var(--mut);font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;background:#ccc;flex:none}.dot.ok{background:#1fb35a}.dot.wait{background:#f5a623;animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+label{font-size:14px;color:var(--mut);margin-bottom:-8px}
+input{width:100%;font:inherit;font-size:18px;padding:16px;border:2px solid var(--line);border-radius:14px;outline:none}
+input:focus{border-color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#f6f6f6;border-radius:99px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go{margin-top:6px;background:var(--y);color:var(--ink);border:0;border-radius:20px;padding:24px;font-family:inherit;font-weight:900;font-size:24px;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 0 #d9a600;display:flex;align-items:center;justify-content:center;gap:12px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #d9a600}
+.call{display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--ink);border-radius:18px;padding:18px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:0}
+.add{background:#f6f6f6;border-radius:14px;padding:12px 14px;font-size:14px;color:#444}
+.add[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">САЛАМ ТАКСИ</div><span class="demo">ДЕМО</span>
+  <button class="lng" id="lng" type="button">РУС</button>
+</header>
+<main>
+  <div class="loc" id="locbox"><span class="dot" id="dot"></span><div><b id="loct"></b><small id="locs"></small></div></div>
+
+  <label for="to" id="tol"></label>
+  <input id="to" autocomplete="off" enterkeyhint="go">
+  <div class="chips" id="chips"></div>
+
+  <button class="go" id="go" type="button">🚕 <span id="got"></span></button>
+  <a class="call" id="call" href="tel:9001717">📞 900-17-17</a>
+  <p class="note" id="note"></p>
+  <div class="add" id="add" hidden></div>
+</main>
+<script>
+{
+// Тапсырыстар келетін WhatsApp нөмірі (тек сандар, мысалы 77001234567). Бос болса — WhatsApp контакт таңдатады (демо).
+const WA='';
+const T={
+  kk:{loct0:'Орныңызды анықтаймын…',loct1:'Орныңыз анықталды',loct2:'Орынды анықтау үшін басыңыз',locs1:'Жүргізуші осы жерге келеді',locs2:'немесе мекенжайды WhatsApp-та жазасыз',tol:'Қайда барасыз? (міндетті емес)',ph:'Мысалы: Базар',go:'ТАКСИ ШАҚЫРУ',note:'Тіркелу керек емес. Батырманы бассаңыз, WhatsApp ашылады — «Жіберу» басыңыз.',add:'💡 Экранға қосу: төмендегі «Поделиться» ⬆️ → «На экран Домой»',lng:'РУС',
+     msg:(from,to)=>`Сәлеметсіз бе! Такси керек.\n📍 Қайдан: ${from||'(мекенжайымды жазамын)'}\n🏁 Қайда: ${to||'—'}`},
+  ru:{loct0:'Определяю ваше место…',loct1:'Место определено',loct2:'Нажмите, чтобы определить место',locs1:'Водитель приедет сюда',locs2:'или напишете адрес в WhatsApp',tol:'Куда едете? (необязательно)',ph:'Например: Базар',go:'ВЫЗВАТЬ ТАКСИ',note:'Без регистрации. Нажмите кнопку — откроется WhatsApp, нажмите «Отправить».',add:'💡 На экран: внизу «Поделиться» ⬆️ → «На экран Домой»',lng:'ҚАЗ',
+     msg:(from,to)=>`Здравствуйте! Нужно такси.\n📍 Откуда: ${from||'(напишу адрес)'}\n🏁 Куда: ${to||'—'}`}
+};
+const $=i=>document.getElementById(i);
+const LS={g(k,d){try{const v=localStorage.getItem('st-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('st-'+k,JSON.stringify(v))}catch(e){}}};
+let L=LS.g('lng','kk'),pos=null,locState=2,recent=LS.g('recent',[]);
+function ui(){const t=T[L];document.documentElement.lang=L==='kk'?'kk':'ru';
+  $('loct').textContent=t['loct'+locState];$('locs').textContent=locState===1?t.locs1:locState===2?t.locs2:'';
+  $('dot').className='dot'+(locState===1?' ok':locState===0?' wait':'');
+  $('tol').textContent=t.tol;$('to').placeholder=t.ph;$('got').textContent=t.go;$('note').textContent=t.note;$('lng').textContent=t.lng;$('add').textContent=t.add;
+  $('chips').replaceChildren(...recent.map(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('to').value=r};return b}));
+}
+function locate(){return new Promise(res=>{
+  if(!navigator.geolocation){locState=2;ui();res(null);return}
+  locState=0;ui();
+  navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;locState=1;ui();res(pos)},()=>{locState=2;ui();res(null)},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+})}
+$('locbox').onclick=()=>locate();
+$('lng').onclick=()=>{L=L==='kk'?'ru':'kk';LS.s('lng',L);ui()};
+async function order(){
+  const to=$('to').value.trim();
+  if(!pos)await locate();
+  const from=pos?`https://2gis.kz/geo/${pos.longitude.toFixed(6)},${pos.latitude.toFixed(6)}`:'';
+  if(to){recent=[to,...recent.filter(x=>x!==to)].slice(0,4);LS.s('recent',recent)}
+  const text=T[L].msg(from,to);
+  location.href=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+}
+$('go').onclick=order;$('to').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();order()}});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))$('add').hidden=false;
+ui();
+if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
