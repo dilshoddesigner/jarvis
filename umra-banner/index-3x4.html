@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Умра сапары — AJR Travel (3:4)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0b1f17; }
+  .poster {
+    position: relative; width: 1080px; height: 1440px; overflow: hidden;
+    font-family: 'Inter', sans-serif; color: #fff;
+    background:
+      radial-gradient(800px 560px at 50% 640px, #1f6b4a 0%, rgba(20,80,56,0) 70%),
+      radial-gradient(700px 500px at 100% 0%, #0f4a33 0%, rgba(15,74,51,0) 70%),
+      linear-gradient(180deg, #06281c 0%, #0a3726 45%, #072a1d 100%);
+  }
+  .pattern { position: absolute; inset: 0; opacity: .07; }
+  .arc { position: absolute; border-radius: 50%; border: 1.5px solid rgba(214,178,94,.35); }
+  .arc.a1 { width: 1400px; height: 1400px; left: -160px; top: 200px; }
+  .arc.a2 { width: 1200px; height: 1200px; left: -60px; top: 290px; border-color: rgba(214,178,94,.18); }
+
+  .head { position: absolute; left: 64px; right: 64px; top: 50px; display: flex; justify-content: space-between; align-items: center; }
+  .head img { height: 66px; }
+  .pill { font-size: 21px; font-weight: 600; letter-spacing: 3px; color: #f3dca0;
+    border: 1.5px solid rgba(243,220,160,.5); padding: 11px 22px; border-radius: 100px; background: rgba(255,255,255,.04); }
+
+  .eyebrow { position: absolute; left: 64px; top: 160px; display: flex; align-items: center; gap: 16px;
+    font-size: 27px; font-weight: 700; letter-spacing: 6px; color: #e7c873; }
+  .eyebrow::before { content: ""; width: 50px; height: 2px; background: linear-gradient(90deg, #e7c873, rgba(231,200,115,0)); }
+  .title { position: absolute; left: 58px; top: 202px; font-family: 'Inter Display', 'Inter', sans-serif;
+    font-weight: 900; font-size: 124px; line-height: .9; letter-spacing: -4px; }
+  .title .l2 { background: linear-gradient(180deg, #fff7dc 0%, #e9c46a 55%, #b8862b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { position: absolute; left: 64px; top: 430px; font-size: 31px; color: rgba(255,255,255,.88); }
+  .sub b { color: #fff; font-weight: 700; }
+  .sub .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e7c873; margin: 0 14px 5px; }
+
+  /* hero on the right of the title, spilling down */
+  .glow { position: absolute; left: 170px; top: 450px; width: 680px; height: 360px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,214,120,.42), rgba(255,214,120,0)); filter: blur(10px); }
+  .tower { position: absolute; left: 780px; top: 120px; height: 470px; -webkit-mask-image: linear-gradient(180deg,#000 70%,transparent 100%); filter: drop-shadow(0 20px 30px rgba(0,0,0,.45)); }
+  .madina { position: absolute; right: -50px; top: 540px; height: 290px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.45)); }
+  .kaaba { position: absolute; left: 190px; top: 478px; width: 560px; filter: drop-shadow(0 40px 40px rgba(0,0,0,.6)); }
+  .fade { position: absolute; left: 0; right: 0; top: 690px; height: 220px;
+    background: linear-gradient(180deg, rgba(7,42,29,0) 0%, rgba(7,42,29,.92) 55%, #072a1d 100%); }
+
+  .price-row { position: absolute; left: 64px; right: 64px; top: 752px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .price .from { font-size: 20px; letter-spacing: 4px; font-weight: 600; color: rgba(255,255,255,.65); margin-bottom: 4px; }
+  .price .num { font-family: 'Inter Display', 'Inter', sans-serif; font-size: 116px; font-weight: 900; letter-spacing: -4px; line-height: .9; }
+  .price .num span { color: #e7c873; }
+  .dates { display: flex; gap: 12px; }
+  .date { background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.14); border-radius: 20px;
+    padding: 14px 22px; min-width: 196px; backdrop-filter: blur(8px); }
+  .date .k { font-size: 19px; letter-spacing: 3.5px; font-weight: 700; color: #e7c873; }
+  .date .v { font-size: 40px; font-weight: 800; margin-top: 4px; }
+  .date .v small { font-size: 26px; font-weight: 600; opacity: .9; }
+
+  .card { position: absolute; left: 36px; right: 36px; top: 892px; height: 412px; border-radius: 32px;
+    background: #fbf7ec; color: #0c2a1e; padding: 24px 36px; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .route { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1.5px dashed #d9cfb5; }
+  .route h3 { font-size: 33px; font-weight: 800; letter-spacing: -.5px; display: flex; align-items: center; gap: 12px; }
+  .route h3 svg { width: 28px; height: 28px; }
+  .chips { display: flex; gap: 8px; }
+  .chip { font-size: 21px; font-weight: 700; color: #136b46; background: #e3f1e8; padding: 8px 15px; border-radius: 100px; }
+  .row { display: flex; gap: 12px; margin-top: 18px; }
+  .hotel { flex: 1; border-radius: 16px; background: #f1ead6; padding: 12px 18px; }
+  .hotel .k { font-size: 19px; color: #5a5341; font-weight: 600; }
+  .hotel .v { font-size: 28px; font-weight: 800; margin-top: 2px; display: flex; align-items: center; gap: 10px; }
+  .stars { color: #c79a32; font-size: 19px; letter-spacing: 2px; }
+  .guide { flex: 1.05; border-radius: 16px; background: #0f3b29; color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
+  .guide .ph { flex: none; width: 66px; height: 66px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #f0d384, #b8862b); }
+  .guide .ph img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  .guide .n { font-size: 23px; font-weight: 800; line-height: 1.1; }
+  .guide .r { font-size: 18px; color: #e7c873; margin-top: 2px; }
+  .inc-t { font-size: 20px; letter-spacing: 3.5px; font-weight: 700; color: #136b46; margin: 20px 0 10px; }
+  .inc { display: grid; grid-template-columns: 0.85fr 1fr 1.3fr; column-gap: 16px; row-gap: 10px; }
+  .inc div { font-size: 25px; font-weight: 600; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .inc div::before { content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%;
+    background: #136b46 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.3l3 3 6-6.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+
+  .cta { position: absolute; left: 36px; right: 36px; top: 1324px; height: 88px; border-radius: 26px;
+    background: linear-gradient(90deg, #f6dd96 0%, #e2b85a 50%, #c8963a 100%);
+    color: #0c2a1e; display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+    box-shadow: 0 16px 36px rgba(0,0,0,.35); }
+  .cta .l { font-size: 22px; font-weight: 800; letter-spacing: 2px; line-height: 1.15; }
+  .cta .p { display: flex; align-items: center; gap: 14px; font-family: 'Inter Display','Inter',sans-serif; font-size: 48px; font-weight: 900; letter-spacing: -1px; }
+  .cta .p i { width: 52px; height: 52px; border-radius: 50%; background: #0c2a1e; display: grid; place-items: center; }
+  .cta .p i svg { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <svg class="pattern" width="1080" height="1440">
+    <defs>
+      <pattern id="p" width="120" height="120" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#f3dca0" stroke-width="1.4">
+          <rect x="30" y="30" width="60" height="60"/>
+          <rect x="30" y="30" width="60" height="60" transform="rotate(45 60 60)"/>
+          <circle cx="60" cy="60" r="16"/>
+          <path d="M0 0L30 30M120 0L90 30M0 120L30 90M120 120L90 90"/>
+        </g>
+      </pattern>
+      <linearGradient id="fadeP" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="m"><rect width="1080" height="1440" fill="url(#fadeP)"/></mask>
+    </defs>
+    <rect width="1080" height="1440" fill="url(#p)" mask="url(#m)"/>
+  </svg>
+  <div class="arc a1"></div><div class="arc a2"></div>
+
+  <div class="glow"></div>
+  <img class="tower" src="assets/tower.png" alt="">
+  <img class="madina" src="assets/madina.png" alt="">
+  <img class="kaaba" src="assets/kaaba.png" alt="">
+  <div class="fade"></div>
+
+  <div class="head">
+    <img src="assets/logo.png" alt="AJR Travel">
+    <div class="pill">ФЕВРАЛЬ 2027</div>
+  </div>
+
+  <div class="eyebrow">РАМАЗАН АЙЫНДАҒЫ</div>
+  <div class="title">УМРА<br><span class="l2">САПАРЫ</span></div>
+  <div class="sub"><b>14 күндік</b> Рамазан пакеті<span class="dot"></span>Тікелей рейс</div>
+
+  <div class="price-row">
+    <div class="price">
+      <div class="from">БАҒАСЫ</div>
+      <div class="num">1400<span>$</span></div>
+    </div>
+    <div class="dates">
+      <div class="date"><div class="k">БАРУ</div><div class="v">05 <small>февраль</small></div></div>
+      <div class="date"><div class="k">ҚАЙТУ</div><div class="v">18 <small>февраль</small></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="route">
+      <h3>
+        <svg viewBox="0 0 24 24" fill="#136b46"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+        Ташкент – Жидда – Ташкент
+      </h3>
+      <div class="chips"><div class="chip">Тікелей рейс</div><div class="chip">20 кг жүк</div></div>
+    </div>
+    <div class="row">
+      <div class="hotel"><div class="k">Меккедегі қонақүй</div><div class="v">ОРТАЛЫҚ <span class="stars">★★★★</span></div></div>
+      <div class="hotel"><div class="k">Мәдинадағы қонақүй</div><div class="v">ОРТАЛЫҚ <span class="stars">★★★★</span></div></div>
+      <div class="guide">
+        <div class="ph"><img src="assets/guide.png" alt="Элмурод"></div>
+        <div><div class="n">Элмурод гидтің</div><div class="r">жетекшілігімен</div></div>
+      </div>
+    </div>
+    <div class="inc-t">ПАКЕТКЕ КІРЕДІ</div>
+    <div class="inc">
+      <div>Виза</div><div>Экскурсия</div><div>Күніне 2 мезгіл тамақ</div>
+      <div>Әуе билеті</div><div>Қызыл теңіз</div><div>Ұстаз дәрістері</div>
+      <div>Қонақүй</div><div>Эхрам</div><div>Зәмзәм суы 5 л</div>
+      <div>Трансфер</div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="l">ҚАЗІР БРОНЬ<br>ЖАСАҢЫЗ</div>
+    <div class="p"><i><svg viewBox="0 0 24 24" fill="#f6dd96"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>+7 (778) 290-20-20</div>
+  </div>
+</div>
+</body>
+</html>
