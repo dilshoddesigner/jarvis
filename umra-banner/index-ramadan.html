@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Умра сапары — Рамазан стилі (3:4)</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0d0b2b; }
+  :root { --gold: #ffc861; --gold2: #f29f2e; --night: #0e0b2e; --plum: #2a1450; --lav: #c9b8ff; }
+  .poster {
+    position: relative; width: 1080px; height: 1440px; overflow: hidden;
+    font-family: 'Montserrat', sans-serif; color: #fff;
+    background:
+      radial-gradient(620px 420px at 50% 760px, rgba(255,170,70,.30), rgba(255,170,70,0) 70%),
+      radial-gradient(900px 700px at 85% 8%, rgba(120,80,220,.35), rgba(120,80,220,0) 65%),
+      linear-gradient(180deg, #0b0a26 0%, #1b1046 38%, #2a1450 62%, #150c33 100%);
+  }
+  #stars { position: absolute; inset: 0; }
+  .pattern { position: absolute; inset: 0; opacity: .06; }
+
+  /* moon */
+  .moon { position: absolute; right: 54px; top: 34px; width: 210px; height: 210px; }
+  .moon-glow { position: absolute; right: -10px; top: -30px; width: 340px; height: 340px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,214,140,.35), rgba(255,214,140,0)); }
+
+  /* lanterns */
+  .lantern { position: absolute; top: 0; }
+  .lantern .glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,176,60,.55), rgba(255,176,60,0)); }
+
+  .logo { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); height: 64px; }
+
+  .eyebrow { position: absolute; left: 0; right: 0; top: 156px; text-align: center;
+    font-size: 25px; font-weight: 700; letter-spacing: 9px; color: var(--gold); }
+  .eyebrow span { color: var(--lav); margin: 0 10px; letter-spacing: 0; }
+  .t1, .t2 { position: absolute; left: 0; right: 0; text-align: center; font-family: 'Unbounded', sans-serif; font-weight: 900; line-height: 1; }
+  .t1 { top: 196px; font-size: 150px; letter-spacing: -2px; color: #fff; text-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .t2 { top: 352px; font-size: 104px; letter-spacing: 0;
+    background: linear-gradient(180deg, #fff1c4 0%, #ffc861 45%, #e08a1e 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(242,159,46,.35)); }
+  .sub { position: absolute; left: 50%; top: 486px; transform: translateX(-50%); white-space: nowrap;
+    padding: 12px 30px; border-radius: 100px; border: 1.5px solid rgba(201,184,255,.45); background: rgba(201,184,255,.08);
+    font-size: 25px; font-weight: 600; letter-spacing: 1px; }
+  .sub b { color: var(--gold); font-weight: 800; }
+  .sub i { display: inline-block; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); margin: 0 16px 4px; }
+
+  /* hero */
+  .arch { position: absolute; left: 50%; transform: translateX(-50%); top: 560px; width: 560px; height: 420px; }
+  .tower { position: absolute; left: 34px; top: 590px; height: 420px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.5)) saturate(.9);
+    -webkit-mask-image: linear-gradient(180deg,#000 55%,transparent 72%); }
+  .madina { position: absolute; right: -70px; top: 690px; height: 300px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.5)) saturate(.9);
+    -webkit-mask-image: linear-gradient(180deg,#000 50%,transparent 70%); }
+  .kaaba { position: absolute; left: 50%; transform: translateX(-50%); top: 650px; width: 440px; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); -webkit-mask-image: linear-gradient(180deg,#000 70%,transparent 86%); }
+  .fade { position: absolute; left: 0; right: 0; top: 780px; height: 270px; background: linear-gradient(180deg, rgba(36,18,70,0), #241246 50%, rgba(36,18,70,.6) 100%); }
+
+  /* price strip */
+  .strip { position: absolute; left: 40px; right: 40px; top: 900px; height: 128px; display: grid; grid-template-columns: 1fr 400px 1fr; gap: 14px; }
+  .dt { border-radius: 24px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,200,97,.28);
+    display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .dt .k { font-size: 18px; font-weight: 700; letter-spacing: 5px; color: var(--lav); }
+  .dt .v { font-family: 'Unbounded', sans-serif; font-size: 46px; font-weight: 700; margin-top: 4px; line-height: 1; }
+  .dt .m { font-size: 22px; font-weight: 600; color: var(--gold); margin-top: 6px; }
+  .price { border-radius: 24px; background: linear-gradient(180deg, #ffd98a 0%, #ffb648 55%, #e8861c 100%);
+    color: #1a0d33; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    box-shadow: 0 18px 50px rgba(242,159,46,.45), inset 0 2px 0 rgba(255,255,255,.6); position: relative; }
+  .price .k { font-size: 17px; font-weight: 800; letter-spacing: 6px; opacity: .75; }
+  .price .v { font-family: 'Unbounded', sans-serif; font-size: 82px; font-weight: 900; line-height: 1; letter-spacing: -2px; margin-top: 2px; }
+
+  /* info */
+  .info { position: absolute; left: 40px; right: 40px; top: 1046px; height: 280px; border-radius: 28px;
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+    border: 1.5px solid rgba(201,184,255,.22); display: flex; gap: 26px; padding: 22px 26px; }
+  .guide { width: 196px; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .guide .fr { width: 176px; height: 196px; border-radius: 88px 88px 18px 18px; padding: 5px;
+    background: linear-gradient(180deg, #ffe3a3, #e8861c); box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+  .guide .fr img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 83px 83px 14px 14px; }
+  .guide .n { font-size: 21px; font-weight: 800; margin-top: 10px; text-align: center; line-height: 1.1; }
+  .guide .r { font-size: 16px; font-weight: 600; color: var(--gold); margin-top: 2px; }
+  .right { flex: 1; display: flex; flex-direction: column; }
+  .route { display: flex; align-items: center; justify-content: space-between; }
+  .route h3 { font-family: 'Unbounded', sans-serif; font-size: 25px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+  .route h3 svg { width: 26px; height: 26px; }
+  .route .bag { font-size: 18px; font-weight: 700; color: #1a0d33; background: var(--gold); padding: 7px 14px; border-radius: 100px; }
+  .hotels { display: flex; gap: 12px; margin-top: 14px; }
+  .hotel { flex: 1; border-radius: 16px; background: rgba(0,0,0,.22); padding: 10px 16px; border-left: 4px solid var(--gold); }
+  .hotel .k { font-size: 16px; font-weight: 600; color: var(--lav); }
+  .hotel .v { font-size: 24px; font-weight: 800; margin-top: 2px; display: flex; align-items: center; gap: 10px; }
+  .hotel .v span { color: var(--gold); font-size: 16px; letter-spacing: 2px; }
+  .inc-t { font-size: 15px; font-weight: 800; letter-spacing: 4px; color: var(--gold); margin: 14px 0 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags div { font-size: 17px; font-weight: 600; padding: 5px 11px; border-radius: 100px; background: rgba(201,184,255,.12); border: 1px solid rgba(201,184,255,.25); }
+
+  /* cta */
+  .cta { position: absolute; left: 40px; right: 40px; top: 1344px; height: 76px; border-radius: 22px;
+    background: #fff4dc; color: #1a0d33; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 30px; }
+  .cta .l { font-size: 21px; font-weight: 800; letter-spacing: 2px; }
+  .cta .p { display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 24px 0 10px; border-radius: 16px;
+    background: linear-gradient(90deg, #2a1450, #47208a); color: #fff; font-family: 'Unbounded', sans-serif; font-size: 34px; font-weight: 700; }
+  .cta .p i { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; }
+  .cta .p i svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <canvas id="stars" width="1080" height="1440"></canvas>
+  <svg class="pattern" width="1080" height="1440">
+    <defs>
+      <pattern id="p" width="90" height="90" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#ffc861" stroke-width="1.2">
+          <path d="M45 10 L55 35 L80 45 L55 55 L45 80 L35 55 L10 45 L35 35 Z"/>
+        </g>
+      </pattern>
+      <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>
+      <mask id="pm"><rect width="1080" height="1440" fill="url(#pf)"/></mask>
+    </defs>
+    <rect width="1080" height="1440" fill="url(#p)" mask="url(#pm)"/>
+  </svg>
+
+  <!-- crescent moon -->
+  <div class="moon-glow"></div>
+  <svg class="moon" viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="mg" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".6" stop-color="#ffd98a"/><stop offset="1" stop-color="#f0a83c"/></radialGradient>
+      <mask id="cm"><rect width="200" height="200" fill="#fff"/><circle cx="132" cy="78" r="78" fill="#000"/></mask>
+    </defs>
+    <circle cx="100" cy="100" r="86" fill="url(#mg)" mask="url(#cm)"/>
+    <path d="M150 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#fff2cc"/>
+  </svg>
+
+  <!-- lanterns -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9711a"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#b9711a"/></linearGradient>
+      <radialGradient id="lw" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffb341"/><stop offset="1" stop-color="#c2561a"/></radialGradient>
+      <symbol id="lan" viewBox="0 0 100 200">
+        <circle cx="50" cy="8" r="6" fill="none" stroke="url(#lg)" stroke-width="3"/>
+        <path d="M28 42 L50 14 L72 42 Z" fill="url(#lg)"/>
+        <rect x="22" y="40" width="56" height="9" rx="3" fill="url(#lg)"/>
+        <path d="M25 49 H75 L82 104 L74 140 H26 L18 104 Z" fill="url(#lg)"/>
+        <path d="M33 56 H67 L72 104 L66 132 H34 L28 104 Z" fill="url(#lw)"/>
+        <path d="M50 56 V132 M30 104 H70" stroke="#b9711a" stroke-width="2.5"/>
+        <path d="M40 56 Q50 80 60 56" fill="none" stroke="#b9711a" stroke-width="2"/>
+        <rect x="24" y="140" width="52" height="9" rx="3" fill="url(#lg)"/>
+        <path d="M32 149 H68 L50 178 Z" fill="url(#lg)"/>
+        <circle cx="50" cy="186" r="5" fill="url(#lg)"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="lantern" style="left:44px">
+    <svg width="2" height="96" style="position:absolute;left:49px;top:0"><line x1="1" y1="0" x2="1" y2="96" stroke="#ffc861" stroke-opacity=".7" stroke-width="2"/></svg>
+    <div class="glow" style="left:-50px;top:110px;width:200px;height:200px"></div>
+    <svg width="100" height="200" style="position:absolute;left:0;top:90px"><use href="#lan"/></svg>
+  </div>
+  <div class="lantern" style="left:160px">
+    <svg width="2" height="40" style="position:absolute;left:34px;top:0"><line x1="1" y1="0" x2="1" y2="40" stroke="#ffc861" stroke-opacity=".7" stroke-width="2"/></svg>
+    <div class="glow" style="left:-35px;top:50px;width:140px;height:140px"></div>
+    <svg width="70" height="140" style="position:absolute;left:0;top:36px"><use href="#lan"/></svg>
+  </div>
+  <div class="lantern" style="left:930px">
+    <svg width="2" height="250" style="position:absolute;left:29px;top:0"><line x1="1" y1="0" x2="1" y2="250" stroke="#ffc861" stroke-opacity=".6" stroke-width="2"/></svg>
+    <div class="glow" style="left:-30px;top:262px;width:120px;height:120px"></div>
+    <svg width="60" height="120" style="position:absolute;left:0;top:246px"><use href="#lan"/></svg>
+  </div>
+
+  <img class="logo" src="assets/logo.png" alt="AJR Travel">
+
+  <div class="eyebrow"><span>☾</span>РАМАЗАН АЙЫНДАҒЫ<span>☾</span></div>
+  <div class="t1">УМРА</div>
+  <div class="t2">САПАРЫ</div>
+  <div class="sub"><b>14 КҮНДІК</b> РАМАЗАН ПАКЕТІ<i></i>ТІКЕЛЕЙ РЕЙС</div>
+
+  <!-- mihrab arch -->
+  <svg class="arch" viewBox="0 0 560 420">
+    <defs>
+      <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb648" stop-opacity=".28"/><stop offset="1" stop-color="#ffb648" stop-opacity="0"/></linearGradient>
+      <linearGradient id="as" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset=".8" stop-color="#ffc861" stop-opacity=".1"/></linearGradient>
+    </defs>
+    <path d="M40 420 V200 C40 110 150 40 280 6 C410 40 520 110 520 200 V420 Z" fill="url(#ag)" stroke="url(#as)" stroke-width="3"/>
+    <path d="M62 420 V206 C62 126 160 66 280 34 C400 66 498 126 498 206 V420" fill="none" stroke="url(#as)" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+  </svg>
+  <img class="tower" src="assets/tower.png" alt="">
+  <img class="madina" src="assets/madina.png" alt="">
+  <img class="kaaba" src="assets/kaaba.png" alt="">
+  <div class="fade"></div>
+
+  <div class="strip">
+    <div class="dt"><div class="k">БАРУ</div><div class="v">05</div><div class="m">февраль</div></div>
+    <div class="price"><div class="k">БАҒАСЫ</div><div class="v">1400$</div></div>
+    <div class="dt"><div class="k">ҚАЙТУ</div><div class="v">18</div><div class="m">февраль</div></div>
+  </div>
+
+  <div class="info">
+    <div class="guide">
+      <div class="fr"><img src="assets/guide.png" alt="Элмурод"></div>
+      <div class="n">Элмурод гидтің</div>
+      <div class="r">жетекшілігімен</div>
+    </div>
+    <div class="right">
+      <div class="route">
+        <h3><svg viewBox="0 0 24 24" fill="#ffc861"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Ташкент – Жидда – Ташкент</h3>
+        <div class="bag">20 кг жүк</div>
+      </div>
+      <div class="hotels">
+        <div class="hotel"><div class="k">Меккедегі қонақүй</div><div class="v">ОРТАЛЫҚ <span>★★★★</span></div></div>
+        <div class="hotel"><div class="k">Мәдинадағы қонақүй</div><div class="v">ОРТАЛЫҚ <span>★★★★</span></div></div>
+      </div>
+      <div class="inc-t">ПАКЕТКЕ КІРЕДІ</div>
+      <div class="tags">
+        <div>Виза</div><div>Әуе билеті</div><div>Қонақүй</div><div>Трансфер</div><div>Эхрам</div><div>Зәмзәм суы 5 л</div>
+        <div>Күніне 2 мезгіл тамақ</div><div>Экскурсия</div><div>Қызыл теңіз</div><div>Ұстаз дәрістері</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="l">ҚАЗІР БРОНЬ ЖАСАҢЫЗ</div>
+    <div class="p"><i><svg viewBox="0 0 24 24" fill="#1a0d33"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>+7 (778) 290-20-20</div>
+  </div>
+</div>
+<script>
+  // deterministic star field, denser at the top
+  const c = document.getElementById('stars'), g = c.getContext('2d');
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) {
+    const x = r() * 1080, y = Math.pow(r(), 1.8) * 900, a = r(), sz = r() < .08 ? 2.4 : r() * 1.4 + .4;
+    g.fillStyle = `rgba(255,${235 + a * 20 | 0},${200 + a * 55 | 0},${.25 + a * .7})`;
+    g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill();
+  }
+</script>
+</body>
+</html>
