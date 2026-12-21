@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Умра сапары — постер (3:4)</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #120620; }
+  :root { --cream: #fff1d6; --gold: #ffc65c; --orange: #ff6b2c; --ink: #13051f; }
+  .poster { position: relative; width: 1080px; height: 1440px; overflow: hidden; font-family: 'Montserrat', sans-serif; color: var(--cream);
+    background:
+      radial-gradient(760px 420px at 55% 930px, rgba(255,140,50,.85), rgba(255,90,40,.35) 45%, rgba(255,90,40,0) 75%),
+      linear-gradient(180deg, #12082e 0%, #2b0d4a 28%, #6b1449 52%, #b3264a 68%, #3a0b2c 82%, #13051f 100%); }
+  canvas { position: absolute; inset: 0; pointer-events: none; }
+  #grain { mix-blend-mode: overlay; opacity: .55; z-index: 30; }
+
+  .moon { position: absolute; right: -150px; top: -190px; width: 520px; height: 520px; transform: scaleX(-1); opacity: .95; }
+  .rays { position: absolute; left: 50%; top: 940px; width: 1800px; height: 1800px; transform: translate(-50%,-50%); opacity: .16; }
+
+  .tower { position: absolute; left: 740px; top: 300px; height: 860px; filter: brightness(.82) saturate(.9) drop-shadow(-20px 20px 40px rgba(0,0,0,.5));
+    -webkit-mask-image: linear-gradient(180deg,#000 70%,transparent 88%); }
+  .madina { position: absolute; left: -150px; top: 590px; height: 420px; filter: brightness(.85) drop-shadow(20px 20px 40px rgba(0,0,0,.5));
+    -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 82%); }
+  .kaaba { position: absolute; left: 172px; top: 560px; width: 740px; z-index: 5; filter: drop-shadow(0 -10px 60px rgba(255,120,40,.45)) drop-shadow(0 40px 50px rgba(0,0,0,.6)); }
+
+  .logo { position: absolute; left: 44px; top: 42px; height: 58px; z-index: 6; }
+  .tag { position: absolute; right: 44px; top: 56px; font-size: 20px; font-weight: 700; letter-spacing: 4px; color: var(--gold); z-index: 6; }
+
+  .eyebrow { position: absolute; left: 48px; top: 136px; font-family: 'Unbounded', sans-serif; font-size: 30px; font-weight: 500; letter-spacing: 7px; color: var(--gold); z-index: 6; }
+  .umra { position: absolute; left: 30px; top: 180px; font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: 258px; line-height: 1; letter-spacing: -9px; color: var(--cream); z-index: 4;
+    text-shadow: 0 18px 60px rgba(20,5,40,.55); }
+  .sapary { position: absolute; left: 44px; top: 438px; font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: 112px; line-height: 1; letter-spacing: -2px; z-index: 6;
+    background: linear-gradient(180deg,#fff0c2,#ffc65c 50%,#ff8a2c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 20px rgba(20,5,40,.5)); }
+
+  /* sticker */
+  .sticker { position: absolute; left: 768px; top: 610px; width: 290px; height: 290px; z-index: 8; transform: rotate(10deg); }
+  .sticker .disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe2a0, #ffb43c 55%, #f07a1c);
+    box-shadow: 0 24px 50px rgba(0,0,0,.45), inset 0 0 0 10px rgba(255,255,255,.18); }
+  .sticker svg { position: absolute; inset: 0; }
+  .sticker .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ink); }
+  .sticker .k { font-size: 18px; font-weight: 800; letter-spacing: 5px; }
+  .sticker .v { font-family: 'Unbounded', sans-serif; font-size: 62px; font-weight: 900; letter-spacing: -3px; line-height: 1; margin-top: 2px; }
+
+  /* tape with dates */
+  .tape { position: absolute; left: -60px; width: 1200px; top: 902px; height: 112px; z-index: 9; transform: rotate(-3.5deg);
+    background: var(--cream); color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 34px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.4); }
+  .tape .d { display: flex; align-items: baseline; gap: 14px; }
+  .tape .d small { font-size: 20px; font-weight: 800; letter-spacing: 4px; color: #b3264a; }
+  .tape .d strong { font-family: 'Unbounded', sans-serif; font-size: 48px; font-weight: 900; letter-spacing: -1px; }
+  .tape .d em { font-style: normal; font-size: 30px; font-weight: 800; }
+  .tape .arrow { font-family: 'Unbounded', sans-serif; font-size: 40px; font-weight: 900; color: var(--orange); }
+  .tape2 { position: absolute; left: -60px; width: 1200px; top: 880px; height: 40px; z-index: 8; transform: rotate(2deg);
+    background: var(--orange); color: var(--ink); font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 3px;
+    display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+
+  /* info */
+  .info { position: absolute; left: 0; right: 0; top: 1030px; height: 410px; z-index: 7;
+    background: linear-gradient(180deg, rgba(19,5,31,0) 0%, rgba(19,5,31,.92) 14%, #13051f 30%); }
+  .guide { position: absolute; left: 44px; top: 52px; width: 226px; text-align: center; }
+  .guide .ph { width: 184px; height: 184px; margin: 0 auto; border-radius: 50%; padding: 6px; background: conic-gradient(from 200deg, #ffc65c, #ff6b2c, #b3264a, #ffc65c); }
+  .guide .ph img { width: 100%; height: 100%; border-radius: 50%; display: block; border: 5px solid var(--ink); }
+  .guide .badge { display: inline-block; margin-top: -22px; position: relative; background: var(--gold); color: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: 1.5px; padding: 7px 14px; white-space: nowrap; border-radius: 100px; }
+  .guide .n { font-family: 'Unbounded', sans-serif; font-size: 25px; font-weight: 700; margin-top: 8px; }
+  .guide .r { font-size: 19px; font-weight: 600; color: var(--gold); margin-top: 6px; }
+
+  .right { position: absolute; left: 300px; right: 40px; top: 50px; }
+  .route { font-family: 'Unbounded', sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.5px; line-height: 1.1; }
+  .meta { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .meta span { font-size: 19px; font-weight: 700; padding: 7px 14px; border-radius: 100px; border: 2px solid rgba(255,198,92,.6); color: var(--gold); }
+  .meta span.h { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .inc { margin-top: 16px; display: grid; grid-template-columns: 0.82fr 1fr 1.25fr; row-gap: 6px; column-gap: 14px; }
+  .inc div { font-size: 23px; line-height: 1.25; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 9px; }
+  .inc div::before { content: "✦"; color: var(--orange); font-size: 18px; }
+
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; z-index: 10; background: linear-gradient(90deg, #ffc65c, #ff6b2c);
+    color: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 44px; }
+  .cta .l { font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.1; }
+  .cta .p { font-family: 'Unbounded', sans-serif; font-size: 50px; font-weight: 900; letter-spacing: -1.5px; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <svg class="rays" viewBox="-100 -100 200 200">
+    <g fill="#ffd28a" id="ry"></g>
+  </svg>
+  <canvas id="stars" width="1080" height="1440"></canvas>
+
+  <svg class="moon" viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="mg" cx="70%" cy="70%" r="60%"><stop offset="0" stop-color="#fff7e0"/><stop offset=".7" stop-color="#ffd690"/><stop offset="1" stop-color="#ffb24a"/></radialGradient>
+      <mask id="cm"><rect width="200" height="200" fill="#fff"/><circle cx="82" cy="82" r="84" fill="#000"/></mask>
+      <filter id="mb"><feGaussianBlur stdDeviation="4"/></filter>
+    </defs>
+    <circle cx="100" cy="100" r="90" fill="#ffc65c" mask="url(#cm)" filter="url(#mb)" opacity=".6"/>
+    <circle cx="100" cy="100" r="90" fill="url(#mg)" mask="url(#cm)"/>
+  </svg>
+
+  <img class="tower" src="assets/tower.png" alt="">
+  <img class="madina" src="assets/madina.png" alt="">
+
+  <img class="logo" src="assets/logo.png" alt="AJR Travel">
+
+  <div class="eyebrow">РАМАЗАН АЙЫНДАҒЫ</div>
+  <div class="umra">УМРА</div>
+  <div class="sapary">САПАРЫ</div>
+
+  <img class="kaaba" src="assets/kaaba.png" alt="">
+
+  <div class="sticker">
+    <div class="disc"></div>
+    <svg viewBox="0 0 290 290">
+      <defs><path id="ring" d="M145 145 m-118 0 a118 118 0 1 1 236 0 a118 118 0 1 1 -236 0"/></defs>
+      <text font-family="Montserrat" font-weight="800" font-size="17" letter-spacing="4.2" fill="#13051f">
+        <textPath href="#ring">14 КҮНДІК РАМАЗАН ПАКЕТІ ✦ ТІКЕЛЕЙ РЕЙС ✦ </textPath>
+      </text>
+    </svg>
+    <div class="c"><div class="k">БАҒАСЫ</div><div class="v">1400$</div></div>
+  </div>
+
+  <div class="tape2" id="tape2"></div>
+  <div class="tape">
+    <div class="d"><small>БАРУ</small><strong>05</strong><em>февраль</em></div>
+    <div class="arrow">→</div>
+    <div class="d"><small>ҚАЙТУ</small><strong>18</strong><em>февраль</em></div>
+  </div>
+
+  <div class="info">
+    <div class="guide">
+      <div class="ph"><img src="assets/guide.png" alt="Элмурод"></div>
+      <div class="badge">ЭЛМУРОД ГИДТІҢ</div>
+      <div class="r">жетекшілігімен</div>
+    </div>
+    <div class="right">
+      <div class="route">Ташкент – Жидда – Ташкент</div>
+      <div class="meta"><span class="h">✈ Тікелей рейс</span><span>20 кг жүк</span><span>Мекке / Мәдина: ОРТАЛЫҚ ★★★★</span></div>
+      <div class="inc">
+        <div>Виза</div><div>Трансфер</div><div>Күніне 2 мезгіл тамақ</div>
+        <div>Әуе билеті</div><div>Экскурсия</div><div>Ұстаз дәрістері</div>
+        <div>Қонақүй</div><div>Қызыл теңіз</div><div>Зәмзәм суы 5 л</div>
+        <div>Эхрам</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="l">ҚАЗІР<br>БРОНЬ ЖАСАҢЫЗ</div>
+    <div class="p">+7 (778) 290-20-20</div>
+  </div>
+  <canvas id="grain" width="1080" height="1440"></canvas>
+</div>
+<script>
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  // stars
+  const st = document.getElementById('stars').getContext('2d');
+  for (let i = 0; i < 220; i++) {
+    const x = r() * 1080, y = Math.pow(r(), 2) * 700, a = r();
+    st.fillStyle = `rgba(255,240,215,${.2 + a * .75})`;
+    st.beginPath(); st.arc(x, y, r() < .06 ? 2.2 : r() * 1.3 + .3, 0, 7); st.fill();
+  }
+  // sun rays behind the Kaaba
+  const ry = document.getElementById('ry'); let h = '';
+  for (let i = 0; i < 36; i++) { const a = i * 10; h += `<path d="M0 0 L-3 -100 L3 -100 Z" transform="rotate(${a})"/>`; }
+  ry.innerHTML = h;
+  // marquee tape
+  document.getElementById('tape2').textContent = ('УМРА 2027 ✦ ТАШКЕНТ – ЖИДДА ✦ РАМАЗАН ✦ ').repeat(6);
+  // film grain
+  const g = document.getElementById('grain').getContext('2d'), im = g.createImageData(1080, 1440);
+  for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 40; }
+  g.putImageData(im, 0, 0);
+</script>
+</body>
+</html>
