@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Умра сапары — кинематографиялық постер (3:4)</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #050d1c; }
+  :root { --gold: #f2c66d; --gold2: #d9a441; --cream: #fff4dc; }
+  .poster { position: relative; width: 1080px; height: 1440px; overflow: hidden; font-family: 'Montserrat', sans-serif; color: #fff;
+    background: linear-gradient(180deg, #040a18 0%, #071530 22%, #0c2a45 45%, #1f4a5c 60%, #7a6a52 70%, #e0a456 76%, #f0b866 80%); }
+  #stars { position: absolute; inset: 0; }
+  .moon { position: absolute; right: 96px; top: 120px; width: 150px; height: 150px; filter: drop-shadow(0 0 30px rgba(255,214,140,.55)); }
+  .glow { position: absolute; left: 50%; top: 1010px; width: 1300px; height: 520px; transform: translate(-50%,-50%);
+    background: radial-gradient(closest-side, rgba(255,190,100,.75), rgba(255,160,80,0)); }
+
+  .word { position: absolute; left: 0; right: 0; text-align: center; font-family: 'Unbounded', sans-serif; font-weight: 900; line-height: 1;
+    background: linear-gradient(180deg, #fffaf0 0%, #ffe9b8 55%, #f2c66d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .w1 { top: 396px; font-size: 268px; letter-spacing: -10px; }
+  .w2 { top: 650px; font-size: 128px; letter-spacing: 4px;
+    background: linear-gradient(180deg, #ffe2a0 0%, #f2b54d 60%, #d98a2a 100%); -webkit-background-clip: text; background-clip: text; }
+
+  .fg { position: absolute; inset: 0; width: 1080px; height: 1440px; filter: brightness(.86) contrast(1.16) saturate(1.2) sepia(.22); }
+  .warm { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,170,80,0) 50%, rgba(255,150,70,.32) 66%, rgba(0,0,0,0) 80%); mix-blend-mode: soft-light; }
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 560px;
+    background: linear-gradient(180deg, rgba(5,10,20,0) 0%, rgba(5,10,20,.55) 30%, rgba(5,10,20,.86) 58%, #050a14 100%); }
+
+  .logo { position: absolute; left: 48px; top: 46px; height: 60px; }
+  .tr { position: absolute; right: 48px; top: 62px; font-size: 18px; font-weight: 700; letter-spacing: 5px; color: var(--gold); }
+  .eyebrow { position: absolute; left: 0; right: 0; top: 330px; display: flex; justify-content: center; align-items: center; gap: 22px;
+    font-size: 24px; font-weight: 700; letter-spacing: 12px; color: var(--gold); }
+  .eyebrow::before, .eyebrow::after { content: ""; width: 80px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .eyebrow::after { transform: scaleX(-1); }
+
+  .card { position: absolute; top: 1010px; width: 336px; border-radius: 26px; padding: 24px 28px;
+    background: rgba(8,16,30,.55); border: 1px solid rgba(242,198,109,.35);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 24px 50px rgba(0,0,0,.45); }
+  .cl { left: 36px; } .cr { right: 36px; }
+  .k { font-size: 15px; font-weight: 800; letter-spacing: 5px; color: var(--gold); }
+  .dates { font-family: 'Unbounded', sans-serif; font-size: 46px; font-weight: 800; letter-spacing: -1px; margin-top: 8px; white-space: nowrap; }
+  .dates i { font-style: normal; color: var(--gold); margin: 0 6px; font-size: 34px; }
+  .mon { font-size: 18px; font-weight: 700; color: rgba(255,255,255,.75); margin-top: 2px; letter-spacing: 1px; }
+  .hr { height: 1px; background: rgba(242,198,109,.3); margin: 14px 0 12px; }
+  .ln { font-size: 18px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+  .ln span { color: var(--gold); }
+  .price { font-family: 'Unbounded', sans-serif; font-size: 64px; font-weight: 900; letter-spacing: -2px; line-height: 1.1; margin-top: 4px; white-space: nowrap;
+    background: linear-gradient(180deg, #fff1c8, #f2c66d 60%, #d9a441); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .inc { position: absolute; left: 40px; right: 40px; top: 1262px; text-align: center; font-size: 19px; font-weight: 600; line-height: 1.65; color: rgba(255,255,255,.9); }
+  .inc i { font-style: normal; color: var(--gold); margin: 0 9px; }
+
+  .cta { position: absolute; left: 36px; right: 36px; bottom: 30px; height: 80px; border-radius: 40px;
+    background: linear-gradient(90deg, #f7d589, #e3a944); color: #120c04; display: flex; align-items: center; justify-content: space-between; padding: 0 34px 0 8px;
+    box-shadow: 0 16px 40px rgba(240,170,70,.35); }
+  .gd { display: flex; align-items: center; gap: 12px; }
+  .gd img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #120c04; }
+  .gd b { display: block; font-size: 18px; font-weight: 800; }
+  .gd span { font-size: 14px; font-weight: 600; }
+  .cta .p { font-family: 'Unbounded', sans-serif; font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <canvas id="stars" width="1080" height="1440"></canvas>
+  <svg class="moon" viewBox="0 0 100 100">
+    <defs><radialGradient id="mg" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f2c66d"/></radialGradient>
+    <mask id="mm"><rect width="100" height="100" fill="#fff"/><circle cx="64" cy="38" r="40" fill="#000"/></mask></defs>
+    <circle cx="50" cy="50" r="44" fill="url(#mg)" mask="url(#mm)"/>
+  </svg>
+  <div class="glow"></div>
+
+  <div class="word w1">УМРА</div>
+  <div class="word w2">САПАРЫ</div>
+
+  <img class="fg" src="assets/haram-fg.png" alt="">
+  <div class="warm"></div>
+  <div class="shade"></div>
+
+  <img class="logo" src="assets/logo.png" alt="AJR Travel">
+  <div class="tr">ФЕВРАЛЬ 2027</div>
+  <div class="eyebrow">РАМАЗАН АЙЫНДАҒЫ</div>
+
+  <div class="card cl">
+    <div class="k">САПАР КҮНДЕРІ</div>
+    <div class="dates">05<i>→</i>18</div>
+    <div class="mon">ФЕВРАЛЬ · 14 КҮН</div>
+    <div class="hr"></div>
+    <div class="ln">Ташкент – Жидда – Ташкент<br><span>Тікелей рейс · 20 кг жүк</span></div>
+  </div>
+
+  <div class="card cr">
+    <div class="k">БАҒАСЫ</div>
+    <div class="price">1400$</div>
+    <div class="hr"></div>
+    <div class="ln">Мекке: ОРТАЛЫҚ <span>★★★★</span><br>Мәдина: ОРТАЛЫҚ <span>★★★★</span></div>
+  </div>
+
+  <div class="inc">
+    Виза<i>✦</i>Әуе билеті<i>✦</i>Қонақүй<i>✦</i>Трансфер<i>✦</i>Күніне 2 мезгіл тамақ<br>
+    Экскурсия<i>✦</i>Қызыл теңіз<i>✦</i>Ұстаз дәрістері<i>✦</i>Зәмзәм суы 5 л<i>✦</i>Эхрам
+  </div>
+
+  <div class="cta">
+    <div class="gd"><img src="assets/guide.png" alt=""><div><b>Элмурод гидтің</b><span>жетекшілігімен</span></div></div>
+    <div class="p">+7 (778) 290-20-20</div>
+  </div>
+</div>
+<script>
+  const c = document.getElementById('stars').getContext('2d');
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 280; i++) {
+    const x = r() * 1080, y = Math.pow(r(), 1.6) * 760, a = r();
+    c.fillStyle = `rgba(255,245,225,${(.2 + a * .8) * (1 - y / 900)})`;
+    c.beginPath(); c.arc(x, y, r() < .05 ? 2 : r() * 1.2 + .3, 0, 7); c.fill();
+  }
+</script>
+</body>
+</html>
