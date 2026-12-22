@@ -7,9 +7,9 @@ export const S = { // состояние, которым управляет та
   can: 1, canX: 0, canY: -.52, canYaw: 0, canTilt: 0, canS: 1, swirl: 1,
   unroll: 0, labelY: 0, naked: 0, lid: 0,
   pour: 0, slide: 0, head: [0, 0, 0], tail: [0, 0, 0], amt: [0, 0, 0],
-  spoon: 0, spX: 0, cook: 0, nuts: 0, stack: 0, fall: 0
+  spoon: 0, spX: 0, cook: 0, nuts: 0, stack: 0, fall: 0, labelX: 0, top: 4.3
 };
-export async function init(canvas, onProgress) {
+export async function init(canvas, onProgress, M = false) {
   const R = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1.6, .05, 80);
@@ -104,14 +104,14 @@ export async function init(canvas, onProgress) {
   const spG = new T.Group(), sp = new T.Group(); root.add(spG); spG.add(sp); const steel = mesh('spoon', 'Spoon'); steel.material = new T.MeshStandardMaterial({ color: '#e3e6ea', metalness: 1, roughness: .1, side: 2, envMapIntensity: 1.2 }); sp.add(G.spoon);
   const heap = new T.Mesh(new T.SphereGeometry(1, 64, 40), milkC); heap.scale.set(.80, .24, .52); heap.position.set(.83, -.03, 0); sp.add(heap);
   const st2 = new Rope(260, 16, milkC); spG.add(st2.o); const coil2 = new Rope(200, 14, milkC); sp.add(coil2.o);
-  const nutM = mesh('nut', 'Nut'), nuts = [[.15, -1.12, .5, .55], [2.62, -.42, -.3, .46], [1.25, -.62, -1.2, .36], [-2.95, -.35, -1, .36]].map(([x, y, z, s], i) => { const g = new T.Group(); const a = nutM.clone(), b = nutM.clone(); b.rotation.x = PI; a.position.y = .05; b.position.y = -.05; const f = new T.Mesh(new T.SphereGeometry(1, 40, 24), milkC); f.scale.set(.86, .13, .74); g.add(a, b, f); g.scale.setScalar(s); g.userData = { x, y, z, i }; spG.add(g); return g });
+  const nutM = mesh('nut', 'Nut'), nuts = (M ? [[1.12, -.22, .3, .25], [-1.33, -.85, .2, .19], [1.25, 1.75, -1, .26], [-1.3, -1.95, -.2, .21]] : [[.15, -1.12, .5, .55], [2.62, -.42, -.3, .46], [1.25, -.62, -1.2, .36], [-2.95, -.35, -1, .36]]).map(([x, y, z, s], i) => { const g = new T.Group(); const a = nutM.clone(), b = nutM.clone(); b.rotation.x = PI; a.position.y = .05; b.position.y = -.05; const f = new T.Mesh(new T.SphereGeometry(1, 40, 24), milkC); f.scale.set(.86, .13, .74); g.add(a, b, f); g.scale.setScalar(s); g.userData = { x, y, z, i }; spG.add(g); return g });
 
   // шкаф: инстансы
-  const stackG = new T.Group(); scene.add(stackG); stackG.position.x = -.9; const MAX = 18, lg = new T.CylinderGeometry(LR, LR, LH, 72, 1, true); lg.rotateY(PI); lg.translate(0, 1.09, 0); const lidG = lid.geometry.clone().translate(0, 2.085, 0);
+  const stackG = new T.Group(); scene.add(stackG); stackG.position.x = M ? 0 : -.9; const MAX = M ? 12 : 18, lg = new T.CylinderGeometry(LR, LR, LH, 72, 1, true); lg.rotateY(PI); lg.translate(0, 1.09, 0); const lidG = lid.geometry.clone().translate(0, 2.085, 0);
   const pap2 = new T.MeshPhysicalMaterial({ map: tex, roughness: .46, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .75 }), inst = [[body.geometry, metal], [lg, pap2], [lidG, new T.MeshStandardMaterial({ color: '#dfe2e5', metalness: 1, roughness: .2 })]].map(([g, m]) => { const o = new T.InstancedMesh(g, m, MAX); o.frustumCulled = false; stackG.add(o); return o });
-  const slots = []; for (let r = 0, c = 7; c > 4; r++, c--) for (let i = 0; i < c; i++) slots.push({ x: (i - (c - 1) / 2) * 2.09, y: r * 2.19, h: 0, yaw: ((i * 53 + r * 31) % 17 / 17 - .5) * 1.3, r, i }); for (let i = 0; i < 7; i++) { const s = shadow(3.2, 2.4); s.position.set(slots[i].x, .01, .3); stackG.add(s) }
-  const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), U = new T.Vector3(1, 1, 1), Eu = new T.Euler();
-  const api = { slots, extra: [], spin: 0, vel: 0, mx: 0, my: 0, cam, R, project(x, y, out) { V.set(x, y, LR); label.localToWorld(V); V.project(cam); out[0] = (V.x + 1) * 756; out[1] = (1 - V.y) * 472.5 } };
+  const slots = []; for (let r = 0, c = M ? 4 : 7; r < 3; r++, c -= M ? 0 : 1) for (let i = 0; i < c; i++) slots.push({ x: (i - (c - 1) / 2) * 2.09, y: r * 2.19, h: 0, yaw: ((i * 53 + r * 31) % 17 / 17 - .5) * 1.3, r, i }); for (let i = 0; i < (M ? 4 : 7); i++) { const s = shadow(3.2, 2.4); s.position.set(slots[i].x, .01, .3); stackG.add(s) }
+  const N0 = M ? 8 : 13, Mx = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), U = new T.Vector3(1, 1, 1), Eu = new T.Euler();
+  const api = { n0: N0, max: MAX, slots, extra: [], spin: 0, vel: 0, mx: 0, my: 0, cam, R, project(x, y, out) { V.set(x, y, LR); label.localToWorld(V); V.project(cam); out[0] = (V.x + 1) * 756; out[1] = (1 - V.y) * 472.5 } };
   let W = 0, HH = 0; api.size = (w, h, pr) => { W = w; HH = h; R.setPixelRatio(pr); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() };
   const tmpC = new T.Color(); let mx = 0, my = 0;
   api.render = (time, dt) => {
@@ -120,15 +120,15 @@ export async function init(canvas, onProgress) {
     const pi = S.pitch * PI / 180; cam.position.set(S.tx + sin(mx * .05) * S.dist * .6, S.ty + sin(pi) * S.dist + my * .12, cos(pi) * S.dist); cam.up.set(0, 1, 0); cam.lookAt(S.tx, S.ty, 0); cam.rotateZ(S.roll);
     can.visible = S.can > .5;
     if (can.visible) { can.position.set(S.canX, S.canY, 0); can.scale.setScalar(S.canS); const flat = 1 - S.unroll; tilt.rotation.set(my * .10 * flat, 0, (S.canTilt + sin(t * .9) * .012) * flat); canIn.rotation.y = 0;
-      const yaw = S.canYaw + (api.spin + mx * .28) * flat; labelG.rotation.y = yaw; nk.rotation.y = S.lid > 0 ? 0 : yaw; labelG.position.y = S.labelY; const n2 = S.naked ** 2.2; nk.position.set(n2 * 1.2, -S.naked * 5.2, -.16 * ss(0, .01, S.naked) - n2 * 1.5); nk.rotation.z = -n2 * .7; nk.visible = S.naked < .98;
+      const yaw = S.canYaw + (api.spin + mx * .28) * flat; labelG.rotation.y = yaw; nk.rotation.y = S.lid > 0 ? 0 : yaw; labelG.position.set(S.labelX, S.labelY, 0); const n2 = S.naked ** 2.2; nk.position.set(n2 * 1.2, -S.naked * 5.2, -.16 * ss(0, .01, S.naked) - n2 * 1.5); nk.rotation.z = -n2 * .7; nk.visible = S.naked < .98;
       uB.value = S.unroll; uT.value = t; uW.value = ss(.5, 1, S.unroll); uM.value.set(mx * 3, -my * 1.6); uL.value = S.lid; surf.visible = S.lid > 0; surf.rotation.z = t * .25;
-      swirl.o.visible = S.swirl > .01; if (swirl.o.visible) { const o = 1 - S.swirl; swirl.set((u, v) => { const a = 1.75 + u * 6.35 + .08 * sin(t * .5) + o * 5, r = 1.5 + .10 * sin(u * 9 + t * .8) + o * 4 * u - .8 * ss(.72, 1, u) + .1 * ss(.2, 0, u); v.set(cos(a) * r, lerp(-2.3, 1.62, pow(u, .72)) + .07 * sin(u * 9 - t * 1.1) + o * (u - .2) * 5, sin(a) * r) }, u => S.swirl * (.155 * (1 + .28 * sin(u * 17 - t * 1.5) * sin(u * 8))) * sqrt(max(0, 1 - pow(u, 5)))) }
+      swirl.o.visible = S.swirl > .01; if (swirl.o.visible) { const o = 1 - S.swirl; swirl.set((u, v) => { const a = (M ? 2.75 + u * 5.35 : 1.75 + u * 6.35) + .08 * sin(t * .5) + o * 5, r = 1.5 + .10 * sin(u * 9 + t * .8) + o * 4 * u - .8 * ss(.72, 1, u) + (M ? 1.3 : .1) * ss(.2, 0, u); v.set(cos(a) * r, lerp(M ? -.9 : -2.3, 1.62, pow(u, .72)) + .07 * sin(u * 9 - t * 1.1) + o * (u - .2) * 5, sin(a) * r) }, u => S.swirl * (.155 * (1 + .28 * sin(u * 17 - t * 1.5) * sin(u * 8))) * sqrt(max(0, 1 - pow(u, 5)))) }
       for (const d of drops) { const i = d.userData.i, a = i * 2.4 + t * .16, r = 1.95 + .5 * ((i * 7) % 5) / 5 + (1 - S.swirl) * 6; d.visible = swirl.o.visible; d.position.set(cos(a) * r * 1.2, -.45 + i * .23 + .09 * sin(t + i), sin(a) * r - 1.9); d.scale.set(1, 1 + .12 * sin(t * 2 + i), 1) } }
     pourG.visible = S.pour > .5;
     if (pourG.visible) { foods.forEach((f, i) => { f.position.x = (i - S.slide) * 6.2; f.visible = abs(f.position.x) < 6; f.rotation.y = (i - S.slide) * 1.1 + mx * .25 });
       pud0.userData.set(S.amt[0]); pud2.userData.set(S.amt[2]); const gA = S.amt[1]; layer.scale.set(1, max(.001, gA), 1); layer.position.y = .16 * (1 - gA); coffee.position.y = -.44 * (1 - gA); const cs = lerp(.93, 1, gA); coffee.scale.set(cs, 1, cs);
       const k = clamp(Math.round(S.slide), 0, 2), hd = S.head[k], tl = S.tail[k], am = S.amt[k], fx = foods[k].position.x; stream.o.visible = hd > .001 && tl < .999;
-      if (stream.o.visible) { const top = 4.3, hy = k === 1 ? lerp(.35, .82, gA) : hit[k], coil = k !== 1 && hd > .99 ? ss(0, .22, am) : 0, om = t * 5.2, y0 = lerp(top, hy, tl), y1 = lerp(top, hy, hd), pile = .3 * coil * (1 - .75 * ss(.4, 1, tl)), rc = q => (.10 + .27 * pow(q, .8)) * coil;
+      if (stream.o.visible) { const top = S.top, hy = k === 1 ? lerp(.35, .82, gA) : hit[k], coil = k !== 1 && hd > .99 ? ss(0, .22, am) : 0, om = t * 5.2, y0 = lerp(top, hy, tl), y1 = lerp(top, hy, hd), pile = .3 * coil * (1 - .75 * ss(.4, 1, tl)), rc = q => (.10 + .27 * pow(q, .8)) * coil;
         stream.set((u, v) => { if (u < .42) { const q = u / .42, l = pow(q, 5) * coil; v.set(fx + cos(om) * rc(0) * l + .025 * sin(q * 7 + t * 2) * (1 - l), lerp(y0, y1 + pile, q), sin(om) * rc(0) * l) } else { const q = (u - .42) / .58, a = om - q * PI * 2 * 4.2; v.set(fx + cos(a) * rc(q), y1 + pile * (1 - pow(q, 1.4)) - .01, sin(a) * rc(q)) } },
           u => u < .42 ? lerp(.125, .068, pow(u / .42, .6)) * (1 + .06 * sin(u * 40 - t * 9)) * ss(0, .01, u) : coil ? lerp(.068, .085, (u - .42) / .58) * ss(1, .97, u) : .068 * (1 - ss(.42, .47, u))) } }
     spG.visible = S.spoon > .5;
@@ -139,8 +139,8 @@ export async function init(canvas, onProgress) {
       st2.set((u, v) => { const q = pow(u, 1.35), w = ss(.12, 1, u); v.set(ax + .34 * 1.22 * (1 - ss(0, .10, u)) - .20 * ss(.04, .16, u) + w * .10 * sin(u * 6 - t * 1.4), ay + .05 * (1 - ss(0, .1, u)) - ss(.06, .1, u) * .02 - max(0, u - .07) * 5, az + w * .06 * cos(u * 5 - t)) }, u => lerp(.27, .085, pow(ss(.02, .55, u), .55)) * ss(-.01, .03, u) * (1 + .07 * sin(u * 24 - t * 4)));
       nuts.forEach(g => { const d = g.userData; g.visible = S.nuts > .01; const e = clamp(S.nuts * 1.6 - d.i * .15); const b = 1 - pow(1 - e, 3); g.position.set(d.x * lerp(2.1, 1, b), lerp(d.y - 3, d.y, b) + .08 * sin(t * .8 + d.i * 2), d.z); g.rotation.set(.35 + t * .22 + d.i, t * .3 + d.i * 2, .5 * d.i) }) }
     stackG.visible = S.stack > .5;
-    if (stackG.visible) { let n = 0; slots.forEach((s, i) => { let y, tw = 0; if (i < 13) { const e = clamp(S.fall * 15.5 - i, 0, 2.2) / 2.2, q = e; y = e <= 0 ? 99 : bounce(q); y = (1 - y) * 9; tw = (1 - q) * 1.5; if (e <= 0) return } else { const x = api.extra[i - 13]; if (!x) return; y = x.y; tw = x.t }
-      Eu.set(0, s.yaw + tw + mx * .15, tw * .12); Q.setFromEuler(Eu); V.set(s.x, s.y + y, s.r * -.0); M.compose(V, Q, U); for (const o of inst) o.setMatrixAt(n, M); n++ }); for (const o of inst) { o.count = n; o.instanceMatrix.needsUpdate = true } }
+    if (stackG.visible) { let n = 0; slots.forEach((s, i) => { let y, tw = 0; if (i < N0) { const e = clamp(S.fall * (N0 + 2.5) - i, 0, 2.2) / 2.2, q = e; y = e <= 0 ? 99 : bounce(q); y = (1 - y) * 9; tw = (1 - q) * 1.5; if (e <= 0) return } else { const x = api.extra[i - N0]; if (!x) return; y = x.y; tw = x.t }
+      Eu.set(0, s.yaw + tw + mx * .15, tw * .12); Q.setFromEuler(Eu); V.set(s.x, s.y + y, s.r * -.0); Mx.compose(V, Q, U); for (const o of inst) o.setMatrixAt(n, Mx); n++ }); for (const o of inst) { o.count = n; o.instanceMatrix.needsUpdate = true } }
     R.render(scene, cam);
   };
   const bounce = x => { const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + .75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + .9375 : n * (x -= 2.625 / d) * x + .984375 };

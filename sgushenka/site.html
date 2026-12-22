@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Сгущёнка, синяя банка</title>
-<meta name="viewport" content="width=1512">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(innerWidth<=820&&innerWidth<innerHeight)document.documentElement.className="m"</script>
 <link rel="stylesheet" href="site.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
@@ -16,10 +17,10 @@
   <canvas id="gl" aria-label="Трёхмерная синяя банка сгущёнки"></canvas>
 
   <section id="banka" aria-label="Банка">
-    <div class="back"><h1 class="word" data-word="СГУЩЁНКА">Сгущёнка</h1></div>
+    <div class="back"><h1 class="word" data-word="СГУЩЁНКА" data-rows="СГУ|ЩЁНКА">Сгущёнка</h1></div>
     <div class="front">
       <p class="note l">Молоко, сахар и синяя банка, которую узнают с&nbsp;1939&nbsp;года.</p>
-      <div class="note r"><p>Банку можно крутить мышью. Буквы тоже тянутся.</p><a class="btn" href="#etiketka">Размотать этикетку</a></div>
+      <div class="note r"><p class="desk">Банку можно крутить мышью. Буквы тоже тянутся.</p><a class="btn" href="#etiketka">Размотать этикетку</a></div>
     </div>
   </section>
 
@@ -36,12 +37,12 @@
   </section>
 
   <section id="otkryt" aria-label="Открыть">
-    <div class="back"><h2 class="word" data-word="ОТКРОЙ">Открой</h2></div>
+    <div class="back"><h2 class="word" data-word="ОТКРОЙ" data-rows="ОТ|КРОЙ">Открой</h2></div>
     <div class="front"><p class="note l">Два прокола, круг открывашкой, крышку отогнуть назад.</p><p class="note r">Первая ложка всегда мимо чая. Дальше только вглубь.</p></div>
   </section>
 
   <section id="nalit" aria-label="Налить">
-    <div class="back"><h2 class="word" data-word="БЛИНЫ">Блины</h2><h2 class="word" data-word="КОФЕ">Кофе</h2><h2 class="word" data-word="БАТОН">Батон</h2></div>
+    <div class="back"><h2 class="word" data-word="БЛИНЫ" data-rows="БЛИ|НЫ">Блины</h2><h2 class="word" data-word="КОФЕ" data-rows="КО|ФЕ">Кофе</h2><h2 class="word" data-word="БАТОН" data-rows="БА|ТОН">Батон</h2></div>
     <div class="front caps">
       <p class="note l">Лей на верхний. До нижних она доползёт сама.</p>
       <p class="note l">Сначала молоко на дно, потом размешать. Или не размешивать.</p>
@@ -50,7 +51,7 @@
   </section>
 
   <section id="varit" aria-label="Варить">
-    <div class="back"><h2 class="word" data-word="БЕЛАЯ">Белая</h2><h2 class="word" data-word="ВАРЁНАЯ">Варёная</h2></div>
+    <div class="back"><h2 class="word" data-word="БЕЛАЯ" data-rows="БЕ|ЛАЯ">Белая</h2><h2 class="word" data-word="ВАРЁНАЯ" data-rows="ВАРЁ|НАЯ">Варёная</h2></div>
     <div class="front">
       <div class="clock"><output id="time" for="cook">0:00</output><input id="cook" type="range" min="0" max="180" step="1" value="0" aria-label="Время варки, минуты"><p><span>белая</span><span>варёная</span></p></div>
       <p class="note r">Банка всё время целиком под водой, огонь слабый. Открывать только остывшей.</p>
