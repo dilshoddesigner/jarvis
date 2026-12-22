@@ -4,5 +4,6 @@
 
 - `blender/build.py` моделирует все объекты и печёт текстуры в Blender 5.3 (`pip install bpy==5.3.1`), экспорт в `assets/*.glb`
 - `src/label.mjs` строит развёртку этикетки по фото банки (`assets/label.svg`, растр `label.jpg`)
+- `src/pack.mjs` упаковывает GLB и этикетку в `assets/*.js` (их и грузит сайт)
 - `gl.js` 3D-сцена на Three.js, `app.js` таймлайн GSAP + ScrollTrigger и резиновая типографика
 - Шрифт Roboto Flex (OFL), библиотеки лежат в `vendor/`

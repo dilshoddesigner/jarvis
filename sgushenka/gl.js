@@ -22,7 +22,7 @@ export async function init(canvas, onProgress) {
   const key = new T.DirectionalLight('#fff', 1.5); key.position.set(-4, 6, 6); scene.add(key);
   // загрузка
   const names = ['can', 'pancake', 'glass', 'bread', 'spoon', 'nut'], G = {}; let done = 0; const step = () => onProgress(++done / 7), L = new GLTFLoader();
-  const [tex] = await Promise.all([new T.TextureLoader().loadAsync('assets/label.jpg').then(t => (step(), t)), ...names.map(n => L.loadAsync(`assets/${n}.glb`).then(g => { G[n] = g.scene; step() }))]);
+  const [tex] = await Promise.all([import('./assets/label.js').then(m => new T.TextureLoader().loadAsync('data:image/jpeg;base64,' + m.default)).then(t => (step(), t)), ...names.map(n => import(`./assets/${n}.js`).then(m => L.parseAsync(Uint8Array.from(atob(m.default), c => c.charCodeAt(0)).buffer, '')).then(g => { G[n] = g.scene; step() }))]);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
   const part = (n, k) => { let r; G[n].traverse(o => { if (!r && o.name === k) r = o }); return r }, mesh = (n, k) => { const o = part(n, k); if (o.isMesh) return o; let r; o.traverse(c => { if (c.isMesh) r ||= c }); return r };
   const root = new T.Group(); scene.add(root);
