@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сгущёнка, синяя банка</title>
+<meta name="viewport" content="width=1512">
+<link rel="stylesheet" href="site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="loader"><p>Открываем банку</p><i><b></b></i></div>
+<div id="stage">
+  <div class="bg" id="bg1"></div><div class="bg" id="bg2"></div><div class="bg" id="bg3"></div><div class="bg" id="bg4"></div>
+  <svg class="bg" id="bg5" viewBox="0 0 1512 945" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  <div class="bg" id="bg6"></div>
+  <canvas id="gl" aria-label="Трёхмерная синяя банка сгущёнки"></canvas>
+
+  <section id="banka" aria-label="Банка">
+    <div class="back"><h1 class="word" data-word="СГУЩЁНКА">Сгущёнка</h1></div>
+    <div class="front">
+      <p class="note l">Молоко, сахар и синяя банка, которую узнают с&nbsp;1939&nbsp;года.</p>
+      <div class="note r"><p>Банку можно крутить мышью. Буквы тоже тянутся.</p><a class="btn" href="#etiketka">Размотать этикетку</a></div>
+    </div>
+  </section>
+
+  <section id="etiketka" aria-label="Этикетка">
+    <div class="front">
+      <h2 class="split">Всё написано на банке</h2>
+      <svg class="leads" viewBox="0 0 1512 945" aria-hidden="true"><path/><path/><path/></svg>
+      <div class="facts">
+        <div><b>8,5%</b><p>жира. Поэтому она густая и держит форму на ложке.</p></div>
+        <div><b>1939</b><p>год этикетки. Художница Ираида Фомина, конструктивизм, вариант №&nbsp;7.</p></div>
+        <div><b>2</b><p>ингредиента: цельное молоко и сахар. Это весь состав.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="otkryt" aria-label="Открыть">
+    <div class="back"><h2 class="word" data-word="ОТКРОЙ">Открой</h2></div>
+    <div class="front"><p class="note l">Два прокола, круг открывашкой, крышку отогнуть назад.</p><p class="note r">Первая ложка всегда мимо чая. Дальше только вглубь.</p></div>
+  </section>
+
+  <section id="nalit" aria-label="Налить">
+    <div class="back"><h2 class="word" data-word="БЛИНЫ">Блины</h2><h2 class="word" data-word="КОФЕ">Кофе</h2><h2 class="word" data-word="БАТОН">Батон</h2></div>
+    <div class="front caps">
+      <p class="note l">Лей на верхний. До нижних она доползёт сама.</p>
+      <p class="note l">Сначала молоко на дно, потом размешать. Или не размешивать.</p>
+      <p class="note l">Толстый ломоть, толстый слой. Есть быстро, над тарелкой.</p>
+    </div>
+  </section>
+
+  <section id="varit" aria-label="Варить">
+    <div class="back"><h2 class="word" data-word="БЕЛАЯ">Белая</h2><h2 class="word" data-word="ВАРЁНАЯ">Варёная</h2></div>
+    <div class="front">
+      <div class="clock"><output id="time" for="cook">0:00</output><input id="cook" type="range" min="0" max="180" step="1" value="0" aria-label="Время варки, минуты"><p><span>белая</span><span>варёная</span></p></div>
+      <p class="note r">Банка всё время целиком под водой, огонь слабый. Открывать только остывшей.</p>
+    </div>
+  </section>
+
+  <section id="zapas" aria-label="Запас">
+    <div class="back"><h2 class="word" data-word="ЗАПАС">Запас</h2></div>
+    <div class="front">
+      <div class="shop"><p aria-live="polite"><b id="count">13</b> <span id="unit">банок в&nbsp;шкафу</span></p><button class="btn" id="more" type="button">Поставить ещё банку</button></div>
+      <footer><span>Молоко цельное сгущённое с сахаром, ГОСТ 31688-2012</span><a href="#banka">Наверх, к первой банке</a></footer>
+    </div>
+  </section>
+
+  <svg class="wipe" id="drain" viewBox="0 0 1512 945" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  <svg class="wipe" id="zig" viewBox="0 0 1512 945" preserveAspectRatio="none" aria-hidden="true"><path fill="#f3f3f1"/><path fill="#2b2580"/><path fill="#1f7fd0"/></svg>
+  <nav aria-label="Секции"><a href="#banka">Банка</a><a href="#etiketka">Этикетка</a><a href="#otkryt">Открыть</a><a href="#nalit">Налить</a><a href="#varit">Варить</a><a href="#zapas">Запас</a></nav>
+</div>
+<div id="track"></div>
+<script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/SplitText.min.js"></script><script src="vendor/lenis.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

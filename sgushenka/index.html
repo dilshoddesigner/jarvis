@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сгущёнка, синяя банка</title>
+<meta name="claude:search" content="Промо-сайт классической синей банки сгущённого молока. Интерактивная 3D-банка: этикетка разматывается на весь экран, крышка открывается, молоко льётся на блины, в кофе и на батон, темнеет до варёной сгущёнки. Лендинг в стиле советского конструктивизма, превью в окне 1512×945.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{height:100%;margin:0;background:#E0E0E0;overflow:hidden}
+iframe{position:fixed;left:50%;top:50%;width:1512px;height:945px;border:0;border-radius:14px;background:#1f7fd0;
+box-shadow:0 2px 6px rgba(20,24,40,.08),0 30px 80px rgba(20,24,40,.22)}
+</style>
+</head>
+<body>
+<iframe id="site" src="site.html" title="Сайт синей банки сгущёнки"></iframe>
+<script>
+{const f=document.getElementById('site');
+const fit=()=>{const w=innerWidth,h=innerHeight,m=Math.max(16,Math.min(w,h)*.05);
+f.style.transform=`translate(-50%,-50%) scale(${Math.min((w-m*2)/1512,(h-m*2)/945)})`};
+addEventListener('resize',fit);fit();f.addEventListener('load',()=>f.contentWindow.focus())}
+</script>
+</body>
+</html>
