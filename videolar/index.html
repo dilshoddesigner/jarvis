@@ -67,6 +67,9 @@ dialog::backdrop{background:rgba(5,12,10,.75)}
 #stage iframe,#stage video,#stage>div{width:100%;height:100%;border:0;display:block}
 #stage .msg{display:grid;place-content:center;gap:14px;text-align:center;padding:16px;justify-items:center}
 #pi{padding-top:16px}
+#ao[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#stage.au{aspect-ratio:auto;background:var(--card);padding:28px 16px}
+#stage.au audio{width:100%;display:block}
 #pi h2{font-size:20px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}
 .nx{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .nx .btn{flex:1 1 130px}
@@ -84,16 +87,16 @@ a.btn.p{color:var(--accink)}
 <main class="w">
 <h1>Видеоларым</h1>
 <form class="add" id="add">
-<input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="YouTube сілтемесі" aria-label="YouTube сілтемесі">
+<input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Сілтеме" aria-label="Видео сілтемесі">
 <button class="btn p" id="addb">Қою</button>
 </form>
-<p class="off" id="off" hidden>Интернет жоқ. Тізім ашық, өз файлдарыңыз ойнайды. YouTube видеолары интернет қосылғанда ойнайды.</p>
+<p class="off" id="off" hidden>Интернет жоқ. Тізім ашық, «Офлайн» деп тұрғандары ойнайды. YouTube видеолары интернет қосылғанда ойнайды.</p>
 <div class="lists" id="lists"></div>
 <div class="bar">
 <input id="q" type="search" placeholder="Іздеу" aria-label="Іздеу">
-<button class="btn" id="fileb">Өз видеоңызды қосу</button>
+<button class="btn" id="fileb">Видео не музыка қосу</button>
 <button class="btn" id="editl" hidden>Плейлистті өзгерту</button>
-<input id="file" type="file" accept="video/*" multiple hidden>
+<input id="file" type="file" accept="video/*,audio/*" multiple hidden>
 </div>
 <section class="grid" id="grid"></section>
 <div class="empty" id="empty" hidden></div>
@@ -107,6 +110,7 @@ a.btn.p{color:var(--accink)}
 <div class="top"><button class="btn" id="close">← Артқа</button></div>
 <div id="stage"></div>
 <div class="w" id="pi"><h2 id="pt"></h2><div class="a" id="pa"></div>
+<div class="nx" id="aow" hidden><button class="btn" id="ao" aria-pressed="false">Тек дыбысы (экран өшсе де ойнайды)</button></div>
 <div class="nx"><button class="btn" id="prev">Алдыңғы</button><button class="btn p" id="next">Келесі</button><a class="btn" id="yt" target="_blank" rel="noopener">YouTube-та ашу</a></div></div>
 </dialog>
 <dialog id="sheet"></dialog>
@@ -144,7 +148,8 @@ async function info(i){
 function fillMissing(){if(navigator.onLine)S.items.filter(i=>i.need).forEach(info)}
 
 function add(raw){
- const p=parse(raw);if(!p){toast('Бұл YouTube сілтемесі емес');return false}
+ const g=direct(raw);if(g){grab(g);return true}
+ const p=parse(raw);if(!p){toast('Бұл сілтеме танылмады');return false}
  const list=cur==='all'?'':cur,old=S.items.find(i=>i.kind===p.kind&&i.ref===p.ref);
  if(old){if(list&&old.list!==list){old.list=list;save();render();toast('Осы плейлистке көшірілді')}else toast('Бұл видео тізімде бар');return true}
  const i={id:uid(),...p,title:p.kind==='pl'?'YouTube плейлисті':'YouTube видеосы',author:'',list,added:Date.now(),need:1};
@@ -153,7 +158,7 @@ function add(raw){
 $('add').onsubmit=async e=>{e.preventDefault();let v=$('url').value.trim();
  if(!v){try{v=await navigator.clipboard.readText()}catch(e){}if(!v){$('url').focus();toast('Сілтемені осы жерге қойыңыз');return}}
  if(add(v)){$('url').value='';$('url').blur()}btn()};
-$('url').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t&&parse(t)){e.preventDefault();add(t);$('url').value='';$('url').blur();btn()}});
+$('url').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t&&(parse(t)||direct(t))){e.preventDefault();add(t);$('url').value='';$('url').blur();btn()}});
 const btn=()=>$('addb').textContent=$('url').value.trim()?'Сақтау':'Қою';$('url').oninput=btn;
 
 function shown(){const q=$('q').value.trim().toLowerCase();return S.items.filter(i=>(cur==='all'||i.list===cur)&&(!q||(i.title+' '+i.author).toLowerCase().includes(q)))}
@@ -165,7 +170,7 @@ function render(){
  $('editl').hidden=cur==='all';
  const G=$('grid'),A=shown();G.replaceChildren();
  A.forEach(i=>{const c=el('article','it'),b=el('button','th');b.setAttribute('aria-label','Ойнату: '+i.title);
-  b.append(el('span','ph',i.kind==='file'?'Өз видеоңыз':i.kind==='pl'?'Плейлист':'Видео'));
+  b.append(el('span','ph',i.kind==='file'?(i.audio?'Музыка':'Өз видеоңыз'):i.kind==='pl'?'Плейлист':'Видео'));
   const src=i.kind==='yt'?'https://i.ytimg.com/vi/'+i.ref+'/mqdefault.jpg':i.thumb;
   if(src){const m=el('img');m.alt='';m.loading='lazy';m.style.position='relative';m.onerror=()=>m.remove();m.src=src;b.append(m)}
   const tag=i.kind==='file'?'Офлайн':i.done?'Көрілді':i.kind==='pl'?'Плейлист':i.dur?fmt(i.dur):'';if(tag)b.append(el('span','tag',tag));
@@ -197,17 +202,18 @@ $('editl').onclick=()=>listSheet(S.lists.find(l=>l.id===cur));
 
 /* player */
 let apiP;const api=()=>apiP||(apiP=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=el('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiP=null;s.remove();no()};document.head.append(s)}));
-function stop(){clearInterval(timer);try{player&&player.destroy()}catch(e){}player=null;const v=$('stage').querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}if(objUrl)URL.revokeObjectURL(objUrl);objUrl='';$('stage').replaceChildren()}
+const AU=el('audio');AU.controls=true;let nextF=null;
+function stop(keep){clearInterval(timer);if(!keep){AU.pause();AU.removeAttribute('src');AU.load();if('mediaSession'in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}}$('stage').classList.remove('au');try{player&&player.destroy()}catch(e){}player=null;const v=$('stage').querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}if(objUrl)URL.revokeObjectURL(objUrl);objUrl='';$('stage').replaceChildren()}
 function mark(i,p,d){if(!(d>0))return;i.pos=p;i.dur=d;if(p>d-15&&p>d*.9){i.done=true;i.pos=0}else if(p>5)i.done=false;save()}
 function msg(t,i){const m=el('div','msg');m.append(el('div','',t));if(i&&i.kind!=='file'){const a=el('a','btn p','YouTube-та ашу');a.href=link(i);a.target='_blank';a.rel='noopener';m.append(a)}$('stage').replaceChildren(m)}
-async function open_(i,A){
- stop();playing=i;order=A;const at=A.indexOf(i);$('pt').textContent=i.title;$('pa').textContent=i.author||'';
+async function open_(i,A,auto){
+ const wantA=i.kind==='file'&&(i.audio||S.ao||(auto&&document.hidden));stop(auto&&wantA);playing=i;order=A;const at=A.indexOf(i);$('pt').textContent=i.title;$('pa').textContent=i.author||'';
  $('prev').disabled=at<=0;$('next').disabled=at>=A.length-1;$('prev').style.opacity=at<=0?.4:1;$('next').style.opacity=at>=A.length-1?.4:1;
- $('yt').hidden=i.kind==='file';if(i.kind!=='file')$('yt').href=link(i);
+ $('yt').hidden=i.kind==='file';$('aow').hidden=i.kind!=='file'||!!i.audio;$('ao').setAttribute('aria-pressed',!!S.ao);if(i.kind!=='file')$('yt').href=link(i);
  if(!$('play').open)$('play').showModal();
- if(i.kind==='file'){let f;try{f=await fdb('readonly',s=>s.get(i.ref))}catch(e){}if(playing!==i)return;if(!f)return msg('Файл табылмады. Оны қайта қосыңыз.',i);
-  const v=el('video');v.controls=true;v.playsInline=true;v.src=objUrl=URL.createObjectURL(f);v.onloadedmetadata=()=>{if(i.pos)v.currentTime=i.pos};v.ontimeupdate=()=>{if(playing===i&&Math.abs((i.pos||0)-v.currentTime)>4)mark(i,v.currentTime,v.duration)};v.onended=()=>{mark(i,v.duration,v.duration);step(1)};v.onerror=()=>{if(playing===i&&v.getAttribute('src'))msg('Бұл видео форматы ойнамайды. MP4 түрін қосып көріңіз.',i)};
-  $('stage').replaceChildren(v);v.play().catch(()=>{});return}
+ if(i.kind==='file'){let f;if(nextF&&nextF.id===i.ref)f=nextF.f;else try{f=await fdb('readonly',s=>s.get(i.ref))}catch(e){}nextF=null;if(playing!==i)return;if(!f)return msg('Файл табылмады. Оны қайта қосыңыз.',i);
+  const v=wantA?AU:el('video');v.controls=true;v.playsInline=true;if(wantA)$('stage').classList.add('au');v.src=objUrl=URL.createObjectURL(f);v.onloadedmetadata=()=>{if(i.pos)v.currentTime=i.pos};v.ontimeupdate=()=>{if(playing===i&&Math.abs((i.pos||0)-v.currentTime)>4)mark(i,v.currentTime,v.duration)};v.onended=()=>{mark(i,v.duration,v.duration);const n=after(i);if(n)open_(n,order,true)};v.onerror=()=>{if(playing===i&&v.getAttribute('src'))msg('Бұл видео форматы ойнамайды. MP4 түрін қосып көріңіз.',i)};
+  $('stage').replaceChildren(v);v.play().catch(()=>{});media(i,v);const n=after(i);if(n&&n.kind==='file')fdb('readonly',s=>s.get(n.ref)).then(f=>{if(playing===i&&f)nextF={id:n.ref,f}}).catch(()=>{});return}
  if(!navigator.onLine)return msg('Бұл видеоға интернет керек.');
  msg('Ашылып жатыр…');
  try{await api()}catch(e){if(playing===i)msg('YouTube ашылмады. Интернетті тексеріңіз.',i);return}
@@ -217,6 +223,12 @@ async function open_(i,A){
   onStateChange:e=>{if(playing!==i||i.kind==='pl')return;if(e.data===0){const d=e.target.getDuration();mark(i,d,d);step(1)}},
   onError:e=>{if(playing===i&&i.kind==='yt')msg(e.data===100?'Бұл видео өшірілген немесе жабық.':'Бұл видеоны тек YouTube-тың өзінде көруге болады.',i)}}});
  if(i.kind==='yt')timer=setInterval(()=>{try{if(playing===i&&player.getPlayerState()===1)mark(i,player.getCurrentTime(),player.getDuration())}catch(e){}},4000)}
+/* with the screen off or no connection only saved files can follow */
+function after(i){const R=order.slice(order.indexOf(i)+1);return document.hidden||!navigator.onLine||S.ao||i.audio?R.find(x=>x.kind==='file'):R[0]}
+function media(i,v){if(!('mediaSession'in navigator))return;const m=navigator.mediaSession;try{m.metadata=new MediaMetadata({title:i.title,artist:'Видеоларым',artwork:i.thumb?[{src:i.thumb}]:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
+ const go=d=>{const F=order.filter(x=>x.kind==='file'),n=F[F.indexOf(playing)+d];if(n)open_(n,order,true)};
+ for(const[k,f]of[['play',()=>v.play()],['pause',()=>v.pause()],['previoustrack',()=>go(-1)],['nexttrack',()=>go(1)],['seekto',e=>{v.currentTime=e.seekTime}]])try{m.setActionHandler(k,f)}catch(e){}}
+$('ao').onclick=()=>{const v=$('stage').querySelector('video,audio');if(v&&playing&&v.duration)mark(playing,v.currentTime,v.duration);S.ao=!S.ao;save();if(playing)open_(playing,order)};
 function step(d){const n=order[order.indexOf(playing)+d];if(n)open_(n,order)}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>$('play').close();
 $('play').addEventListener('close',()=>{playing=null;stop();render()});
@@ -226,10 +238,19 @@ function poster(f){return new Promise(ok=>{const v=el('video'),u=URL.createObjec
  v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.currentTime=Math.min(1,v.duration/3||0)};
  v.onseeked=()=>{try{const c=el('canvas'),k=Math.min(1,400/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);end(c.toDataURL('image/jpeg',.7),v.duration)}catch(e){end('',v.duration)}};v.onerror=()=>end('',0);setTimeout(()=>end('',v.duration||0),6000);v.src=u})}
 $('fileb').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});let n=0;const list=cur==='all'?'':cur;
- for(const f of F){toast('Сақталып жатыр: '+f.name);const id=uid();try{await fdb('readwrite',s=>s.put(f,id))}catch(x){toast('Сақталмады: '+f.name+'. Телефонда орын жетпеуі мүмкін');continue}
-  const p=await poster(f);S.items.unshift({id,kind:'file',ref:id,title:f.name.replace(/\.[^.]+$/,''),author:(f.size/1048576).toFixed(1)+' МБ',list,added:Date.now(),thumb:p.t,dur:p.d||0});n++;save();render()}
- if(n)toast(n>1?n+' видео офлайн сақталды':'Видео офлайн сақталды')};
+const isA=f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name);
+const len=f=>new Promise(ok=>{const v=el('audio'),u=URL.createObjectURL(f),end=d=>{URL.revokeObjectURL(u);ok({t:'',d:isFinite(d)?d:0})};v.onloadedmetadata=()=>end(v.duration);v.onerror=()=>end(0);v.src=u});
+async function keep(f,list){const id=uid(),au=isA(f);await fdb('readwrite',s=>s.put(f,id));const p=await(au?len(f):poster(f));
+ S.items.unshift({id,kind:'file',ref:id,audio:au,title:f.name.replace(/\.[^.]+$/,''),author:(f.size/1048576).toFixed(1)+' МБ',list,added:Date.now(),thumb:p.t,dur:p.d||0});save();render()}
+const persist=()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})};
+$('file').onchange=async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;persist();let n=0;const list=cur==='all'?'':cur;
+ for(const f of F){toast('Сақталып жатыр: '+f.name);try{await keep(f,list);n++}catch(x){toast('Сақталмады: '+f.name+'. Телефонда орын жетпеуі мүмкін')}}
+ if(n)toast(n>1?n+' файл офлайн сақталды':'Офлайн сақталды')};
+function direct(raw){const m=String(raw).trim().match(/^https:\/\/\S+$/);if(!m)return null;try{const u=new URL(m[0]);return/\.(mp4|m4v|mov|webm|mp3|m4a|aac|wav)$/i.test(u.pathname)?u:null}catch(e){return null}}
+async function grab(u){const list=cur==='all'?'':cur;persist();toast('Жүктеліп жатыр…');
+ try{const r=await fetch(u.href);if(!r.ok)throw 0;const b=await r.blob();let n=u.pathname.split('/').pop();try{n=decodeURIComponent(n)}catch(e){}
+  await keep(new File([b],n,{type:/^(audio|video)\//.test(b.type)?b.type:/\.(mp3|m4a|aac|wav)$/i.test(n)?'audio/mpeg':'video/mp4'}),list);toast('Офлайн сақталды')}
+ catch(e){toast('Бұл сайт жүктетпейді. Файлды өзіңіз сақтап, «Видео не музыка қосу» басыңыз')}}
 
 /* backup */
 $('exp').onclick=()=>{const b=new Blob([JSON.stringify({lists:S.lists,items:S.items.filter(i=>i.kind!=='file')})],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(b);a.download='videolarym.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('Тізім көшірілді. Өз файлдарыңыз оған кірмейді')};

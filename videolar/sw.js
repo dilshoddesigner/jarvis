@@ -1,4 +1,4 @@
-const C='vid-app-1',T='vid-thumbs';
+const C='vid-app-2',T='vid-thumbs';
 const A=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','onest-400.woff2','onest-700.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('vid-app-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
