@@ -8,7 +8,8 @@ img{width:min(240px,60vw);display:block}h1{margin:0;font-size:32px;line-height:1
 <script>
 // Артефакт коды тек сілтеменің # бөлігінде келеді, бетте жазылмайды
 const id=location.hash.slice(1),ok=/^[A-Za-z0-9]{16,40}$/.test(id),go=document.getElementById('go');
-if(ok){go.href='https://claude.ai/artifact/'+id;go.hidden=false;
+if(ok){// Кәдімгі https сілтемені iPhone Claude қосымшасына береді, онда микрофон жабық. x-safari-https Safari-де ашады (құжатталмаған).
+ go.href=(/iPhone|iPad/.test(navigator.userAgent)?'x-safari-':'')+'https://claude.ai/artifact/'+id;go.hidden=false;
  // Иконкадан ашылса (?ash), түйме күтпей браузердің өзінде ашамыз: онда микрофон істейді. Қосу кезінде мекенжайға ?ash жазып қоямыз.
  if(new URLSearchParams(location.search).has('ash'))location.replace(go.href);else{history.replaceState(null,'','?ash'+location.hash);document.getElementById('how').hidden=false}}else document.getElementById('no').hidden=false;
 </script></body></html>
