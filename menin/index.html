@@ -4,9 +4,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="team-180.png"><link rel="icon" href="team-192.png">
 <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100dvh;background:#ffcf3f;color:#17132b;font:18px/1.4 system-ui,sans-serif;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
 img{width:min(240px,60vw);display:block}h1{margin:0;font-size:32px;line-height:1.1}a{display:grid;place-items:center;width:min(320px,86vw);min-height:64px;border-radius:18px;background:#17132b;color:#fff;font-size:21px;font-weight:700;text-decoration:none}a:focus-visible{outline:3px solid #2f51d8;outline-offset:3px}p{margin:0;max-width:30ch}</style></head>
-<body><img src="team-512.png" alt=""><h1>Менің командам</h1><a id="go" hidden rel="noopener noreferrer">Ашу</a><p id="no" hidden>Сілтеме толық емес. Чаттағы сілтемені қайта ашыңыз.</p>
+<body><img src="team-512.png" alt=""><h1>Менің командам</h1><a id="go" hidden rel="noopener noreferrer">Ашу</a><p id="how" hidden>Экранға қосу: «Поделиться», «На экран Домой». «Открыть как веб-приложение» қосқышын өшіріп, «Добавить» басыңыз.</p><p id="no" hidden>Сілтеме толық емес. Чаттағы сілтемені қайта ашыңыз.</p>
 <script>
 // Артефакт коды тек сілтеменің # бөлігінде келеді, бетте жазылмайды
 const id=location.hash.slice(1),ok=/^[A-Za-z0-9]{16,40}$/.test(id),go=document.getElementById('go');
-if(ok){go.href='https://claude.ai/artifact/'+id;go.hidden=false}else document.getElementById('no').hidden=false;
+if(ok){go.href='https://claude.ai/artifact/'+id;go.hidden=false;
+ // Иконкадан ашылса (?ash), түйме күтпей браузердің өзінде ашамыз: онда микрофон істейді. Қосу кезінде мекенжайға ?ash жазып қоямыз.
+ if(new URLSearchParams(location.search).has('ash'))location.replace(go.href);else{history.replaceState(null,'','?ash'+location.hash);document.getElementById('how').hidden=false}}else document.getElementById('no').hidden=false;
 </script></body></html>
