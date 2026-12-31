@@ -8,10 +8,10 @@ body{margin:0;background:#17132b;color:#f5f1ff;font:16px/1.45 Onest,system-ui,sa
 header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}h1{font-size:22px;font-weight:800;margin:0}#tm{color:#aea6cc;font-size:14px;font-variant-numeric:tabular-nums}
 #grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;min-height:300px;max-height:640px;width:100%;max-width:900px;margin:0 auto}
 figure,#me{margin:0;position:relative;border-radius:20px;background:#2c2358;overflow:hidden;border:3px solid transparent;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
-figure:nth-child(2){background:#17483f}figure:nth-child(3){background:#1f2f73}figure svg{width:100%;flex:1;min-height:0;display:block;padding-top:8px}
+figure:nth-child(2){background:#17483f}figure:nth-child(3){background:#1f2f73}figure:nth-child(4){background:#4a2470}figure svg{width:100%;flex:1;min-height:0;display:block;padding-top:8px}
 figcaption{padding:8px 12px;font-weight:700;background:#0f0c1f}figcaption small{display:block;font-weight:500;color:#c6bfe0;font-size:13px}
 figure.on{border-color:#ffcf3f}#me.ear{border-color:#5fe0a0}
-body:not(.on) figure:nth-child(3){grid-column:1/-1}
+#me{grid-column:1/-1}.on #grid{max-height:610px}
 #me{background:#0f0c1f}#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mir{transform:scaleX(-1)}#noc{margin:auto;color:#aea6cc;font-size:15px}
 #me>b{position:relative;padding:8px 12px;background:#0f0c1fcc}#flip{position:absolute;top:8px;right:8px;min-height:44px;padding:0 14px;font-size:14px;background:#0f0c1fcc}
 button{font:inherit;font-weight:700;border:0;border-radius:16px;min-height:52px;padding:0 18px;background:#39305f;color:#fff;cursor:pointer}button:disabled{opacity:.45}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
@@ -19,7 +19,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:16px;min-height:52px;
 #st{margin:0;text-align:center;min-height:23px;color:#c6bfe0}.e{color:#ff9d7a!important}
 .box{background:#221b40;border-radius:18px;padding:14px;display:grid;gap:10px;width:100%;max-width:900px;margin:0 auto}.box p{margin:0}.box input,.box textarea{font:inherit;font-size:16px;width:100%;border:1px solid #5b5085;border-radius:12px;background:#17132b;color:inherit;padding:12px;resize:none}
 .mo{transform-box:fill-box;transform-origin:50% 0}.on>svg .mo{animation:mo .28s ease-in-out infinite alternate}@keyframes mo{from{transform:scaleY(.6)}to{transform:scaleY(2.4)}}
-@media(min-width:760px){#grid{grid-template-columns:repeat(4,1fr);max-height:400px}body:not(.on) #grid{grid-template-columns:repeat(3,1fr)}body:not(.on) figure:nth-child(3){grid-column:auto}}
+@media(min-width:760px){#grid{grid-template-columns:repeat(5,1fr)}#grid,.on #grid{max-height:400px}body:not(.on) #grid{grid-template-columns:repeat(4,1fr)}#me{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.mo{animation:none!important}}
 </style></head><body>
 <header><h1 style="display:flex;align-items:center;gap:8px"><svg width="34" height="34" viewBox="12 14 76 74" aria-hidden="true"><path d="M50 17c20.500 0 35 13 35 30.500S70.500 78 50 78c-3.500 0-6.900-.4-10-1.100L25.500 85.500c-1.600 1-3.500-.4-3.100-2.200l2.700-13.200C18.700 64.600 15 56.700 15 47.500 15 30 29.500 17 50 17z" fill="#ffcf3f"/><rect x="29.500" y="39" width="10" height="17" rx="5" fill="#e0315f"/><rect x="45" y="30" width="10" height="35" rx="5" fill="#11806a"/><rect x="60.500" y="36" width="10" height="23" rx="5" fill="#2f51d8"/></svg>Командамен созвон</h1><span id="tm"></span></header>
@@ -30,4 +30,4 @@ button{font:inherit;font-weight:700;border:0;border-radius:16px;min-height:52px;
 <button id="go">Созвонды бастау</button>
 <div id="bar" hidden><button id="mic" aria-pressed="true"><span>Микрофон</span></button><button id="cam" aria-pressed="false"><span>Камера қосу</span></button><button id="show" hidden>Көрсету</button><button id="end">Аяқтау</button></div>
 <div class="box" id="foot"><button id="bell">Дыбысты хабарлама қосу</button><p id="nm" role="status"></p><div id="subw" hidden style="display:grid;gap:10px"><textarea id="sub" rows="2" readonly aria-label="Хабарлама коды"></textarea><button id="copy">Кодты көшіру</button></div></div>
-<script src="app.js?v=2"></script></body></html>
+<script src="app.js?v=3"></script></body></html>
