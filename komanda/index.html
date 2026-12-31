@@ -19,7 +19,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:16px;min-height:52px;
 #st{margin:0;text-align:center;min-height:23px;color:#c6bfe0}.e{color:#ff9d7a!important}
 .box{background:#221b40;border-radius:18px;padding:14px;display:grid;gap:10px;width:100%;max-width:900px;margin:0 auto}.box p{margin:0}.box input,.box textarea{font:inherit;font-size:16px;width:100%;border:1px solid #5b5085;border-radius:12px;background:#17132b;color:inherit;padding:12px;resize:none}
 .mo{transform-box:fill-box;transform-origin:50% 0}.on>svg .mo{animation:mo .28s ease-in-out infinite alternate}@keyframes mo{from{transform:scaleY(.6)}to{transform:scaleY(2.4)}}
-@media(min-width:760px){#grid{grid-template-columns:repeat(5,1fr)}#grid,.on #grid{max-height:400px}body:not(.on) #grid{grid-template-columns:repeat(4,1fr)}#me{grid-column:auto}}
+.solo figure{grid-column:1/-1}
+@media(min-width:760px){.solo #grid{grid-template-columns:1fr 1fr!important}.solo figure{grid-column:auto}#grid{grid-template-columns:repeat(5,1fr)}#grid,.on #grid{max-height:400px}body:not(.on) #grid{grid-template-columns:repeat(4,1fr)}#me{grid-column:auto}}
 #inc{border:0;padding:max(48px,env(safe-area-inset-top)) 24px max(40px,env(safe-area-inset-bottom));margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#17132b;color:inherit;text-align:center}#inc[open]{display:flex;flex-direction:column;align-items:center;gap:10px}#ia{width:min(56vw,30vh);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#4a2470;margin-top:auto;animation:ri 1.4s infinite}#ia svg{width:100%;height:100%;display:block}#inc h2{font-size:34px;font-weight:800;margin:14px 0 0}#inc p{margin:0;max-width:420px}.zz{color:#c6bfe0}#iw{font-size:18px}.ib{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px;margin-top:auto}.ib button{min-height:68px;font-size:19px;border-radius:34px}#ix{background:#d8322f}#iy{background:#1c9a57}@keyframes ri{0%{box-shadow:0 0 0 0 #ffcf3f88}100%{box-shadow:0 0 0 32px #ffcf3f00}}
 @media(prefers-reduced-motion:reduce){#ia{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.mo{animation:none!important}}
@@ -33,4 +34,4 @@ button{font:inherit;font-weight:700;border:0;border-radius:16px;min-height:52px;
 <div id="bar" hidden><button id="mic" aria-pressed="true"><span>Микрофон</span></button><button id="cam" aria-pressed="false"><span>Камера қосу</span></button><button id="show" hidden>Көрсету</button><button id="end">Аяқтау</button></div>
 <div class="box" id="foot"><button id="bell">Дыбысты хабарлама қосу</button><p id="nm" role="status"></p><div id="subw" hidden style="display:grid;gap:10px"><textarea id="sub" rows="2" readonly aria-label="Хабарлама коды"></textarea><button id="copy">Кодты көшіру</button></div></div>
 <dialog id="inc" aria-labelledby="in"><div id="ia"></div><h2 id="in"></h2><p class="zz">звондап жатыр…</p><p id="iw"></p><div class="ib"><button id="ix">Кейін</button><button id="iy">Қабылдау</button></div></dialog>
-<script src="app.js?v=4"></script></body></html>
+<script src="app.js?v=5"></script></body></html>
